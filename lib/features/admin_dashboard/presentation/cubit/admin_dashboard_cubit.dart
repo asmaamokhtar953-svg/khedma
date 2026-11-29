@@ -1,3 +1,4 @@
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:khedma/core/enums/worker_status.dart';
 import 'package:khedma/core/models/worker_model.dart';
@@ -12,9 +13,14 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
 
   Future<void> loadWorkers() async {
     emit(state.copyWith(isLoading: true, clearError: true));
+
     try {
       final workers = await workerApiService.getWorkers();
-      emit(state.copyWith(isLoading: false, workers: workers));
+
+      emit(state.copyWith(
+        isLoading: false,
+        workers: workers,
+      ));
     } catch (e) {
       emit(state.copyWith(
         isLoading: false,
@@ -23,13 +29,19 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
     }
   }
 
-  Future<void> updateRequestStatus(
+  Future<bool> updateRequestStatus(
     WorkerModel worker,
     WorkerStatus newStatus,
   ) async {
-    emit(state.copyWith(isUpdating: true, clearError: true));
+    emit(state.copyWith(
+      isUpdating: true,
+      clearError: true,
+    ));
+
     try {
-      final updatedData = worker.toJson()..['status'] = newStatus.name;
+      final updatedData = worker.toJson()
+        ..['status'] = newStatus.name;
+
       await workerApiService.updateWorker(worker.id, updatedData);
 
       final updatedWorkers = state.workers.map((w) {
@@ -43,11 +55,15 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
         isUpdating: false,
         workers: updatedWorkers,
       ));
+
+      return true;
     } catch (e) {
       emit(state.copyWith(
         isUpdating: false,
         errorMessage: 'Failed to update request: $e',
       ));
+
+      return false;
     }
   }
 }

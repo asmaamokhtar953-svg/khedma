@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:khedma/core/enums/worker_status.dart';
@@ -72,6 +73,7 @@ class _AdminDashboardViewState extends State<_AdminDashboardView> {
           }
 
           final List<WorkerModel> currentList;
+
           switch (_selectedTabIndex) {
             case 1:
               currentList = state.approvedRequests;
@@ -168,7 +170,9 @@ class _AdminDashboardViewState extends State<_AdminDashboardView> {
               if (state.isUpdating)
                 Container(
                   color: AppColors.black.withValues(alpha: 0.15),
-                  child: const Center(child: CircularProgressIndicator()),
+                  child: const Center(
+                    child: CircularProgressIndicator(),
+                  ),
                 ),
             ],
           );
@@ -359,9 +363,12 @@ class _SegmentedTabs extends StatelessWidget {
     return Row(
       children: List.generate(_tabs.length, (index) {
         final isSelected = selectedIndex == index;
+
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.only(right: index < _tabs.length - 1 ? 8 : 0),
+            padding: EdgeInsets.only(
+              right: index < _tabs.length - 1 ? 8 : 0,
+            ),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: () => onChanged(index),
@@ -375,7 +382,9 @@ class _SegmentedTabs extends StatelessWidget {
                       : AppColors.cardBackground,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isSelected ? AppColors.primaryColor : AppColors.border,
+                    color: isSelected
+                        ? AppColors.primaryColor
+                        : AppColors.border,
                   ),
                 ),
                 child: Text(
@@ -409,11 +418,14 @@ class _WorkerApplicationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitleParts = <String>[
-      if (worker.experience > 0) '${worker.experience} years experience',
+      if (worker.experience > 0)
+        '${worker.experience} years experience',
       if (worker.area.isNotEmpty) worker.area,
     ];
-    final subtitleText =
-        subtitleParts.isEmpty ? 'Details available' : subtitleParts.join(' • ');
+
+    final subtitleText = subtitleParts.isEmpty
+        ? 'Details available'
+        : subtitleParts.join(' • ');
 
     return InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -444,7 +456,9 @@ class _WorkerApplicationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        worker.name.isEmpty ? 'Unnamed Worker' : worker.name,
+                        worker.name.isEmpty
+                            ? 'Unnamed Worker'
+                            : worker.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -556,10 +570,13 @@ class _WorkerApplicationCard extends StatelessWidget {
     WorkerStatus newStatus,
   ) async {
     final accepting = newStatus == WorkerStatus.approved;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(accepting ? 'Approve application?' : 'Reject application?'),
+        title: Text(
+          accepting ? 'Approve application?' : 'Reject application?',
+        ),
         content: Text(
           'Are you sure you want to ${accepting ? 'approve' : 'reject'} ${worker.name}\'s application?',
         ),
@@ -581,41 +598,39 @@ class _WorkerApplicationCard extends StatelessWidget {
       ),
     );
 
-    if (confirmed == true && context.mounted) {
-      final cubit = context.read<AdminDashboardCubit>();
-      await cubit.updateRequestStatus(worker, newStatus);
+    if (confirmed != true || !context.mounted) return;
 
-      if (!context.mounted) return;
-      final errorMessage = cubit.state.errorMessage;
+    final cubit = context.read<AdminDashboardCubit>();
 
-      if (errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMessage),
-            backgroundColor: AppColors.error,
-          ),
-        );
-        return;
-      }
+    await cubit.updateRequestStatus(worker, newStatus);
 
-      ScaffoldMessenger.of(context).showSnackBar(
+    if (!context.mounted) return;
+
+    final errorMessage = cubit.state.errorMessage;
+    final isSuccess = errorMessage == null;
+
+    final message = isSuccess
+        ? '${worker.name} has been ${accepting ? 'approved' : 'rejected'}.'
+        : errorMessage;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
         SnackBar(
-          content: Text(
-            accepting
-                ? '${worker.name} has been approved.'
-                : '${worker.name} has been rejected.',
-          ),
-          backgroundColor: accepting ? AppColors.success : AppColors.error,
+          content: Text(message),
+          backgroundColor:
+              isSuccess ? AppColors.success : AppColors.error,
         ),
       );
-    }
   }
 
   void _showDetailsDialog(BuildContext context, WorkerModel worker) {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(worker.name.isEmpty ? 'Worker Details' : worker.name),
+        title: Text(
+          worker.name.isEmpty ? 'Worker Details' : worker.name,
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -633,9 +648,14 @@ class _WorkerApplicationCard extends StatelessWidget {
               _DetailRow(label: 'Rating', value: '${worker.rating}'),
               _DetailRow(
                 label: 'Availability',
-                value: worker.isAvailable ? 'Available' : 'Not available',
+                value: worker.isAvailable
+                    ? 'Available'
+                    : 'Not available',
               ),
-              _DetailRow(label: 'Status', value: worker.status.name),
+              _DetailRow(
+                label: 'Status',
+                value: worker.status.name,
+              ),
               if (worker.bio.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 const Text(
@@ -664,9 +684,8 @@ class _SquareWorkerAvatar extends StatelessWidget {
 
   const _SquareWorkerAvatar({required this.avatar});
 
-  @override
-  Widget build(BuildContext context) {
-    Widget fallback = Container(
+  Widget _buildFallback() {
+    return Container(
       width: 56,
       height: 56,
       decoration: BoxDecoration(
@@ -679,7 +698,18 @@ class _SquareWorkerAvatar extends StatelessWidget {
         size: 28,
       ),
     );
+  }
 
+  Widget _imageErrorBuilder(
+    BuildContext context,
+    Object error,
+    StackTrace? stackTrace,
+  ) {
+    return _buildFallback();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     if (avatar.startsWith('http')) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -688,7 +718,7 @@ class _SquareWorkerAvatar extends StatelessWidget {
           width: 56,
           height: 56,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => fallback,
+          errorBuilder: _imageErrorBuilder,
         ),
       );
     }
@@ -701,12 +731,12 @@ class _SquareWorkerAvatar extends StatelessWidget {
           width: 56,
           height: 56,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => fallback,
+          errorBuilder: _imageErrorBuilder,
         ),
       );
     }
 
-    return fallback;
+    return _buildFallback();
   }
 }
 
@@ -717,7 +747,10 @@ class _EmptyApplicationsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 44, horizontal: 20),
+      padding: const EdgeInsets.symmetric(
+        vertical: 44,
+        horizontal: 20,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
@@ -725,7 +758,11 @@ class _EmptyApplicationsCard extends StatelessWidget {
       ),
       child: const Column(
         children: [
-          Icon(Icons.inbox_outlined, size: 46, color: AppColors.hintText),
+          Icon(
+            Icons.inbox_outlined,
+            size: 46,
+            color: AppColors.hintText,
+          ),
           SizedBox(height: 10),
           Text(
             'No requests found',
@@ -753,20 +790,32 @@ class _InlineErrorBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 10,
+      ),
       decoration: BoxDecoration(
         color: AppColors.error.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: AppColors.error.withValues(alpha: 0.3),
+        ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+          const Icon(
+            Icons.error_outline,
+            color: AppColors.error,
+            size: 20,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+              ),
             ),
           ),
           TextButton(
@@ -783,7 +832,10 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _DetailRow({required this.label, required this.value});
+  const _DetailRow({
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -801,7 +853,10 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _ErrorView({required this.message, required this.onRetry});
+  const _ErrorView({
+    required this.message,
+    required this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -817,9 +872,15 @@ class _ErrorView extends StatelessWidget {
               color: AppColors.error,
             ),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+            ElevatedButton(
+              onPressed: onRetry,
+              child: const Text('Retry'),
+            ),
           ],
         ),
       ),
