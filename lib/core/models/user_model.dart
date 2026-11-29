@@ -24,25 +24,48 @@ class UserModel {
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    final favoritesData = json['favorites'];
-
     return UserModel(
-      id: json['id'].toString(),
-      name: json['name'] ?? '',
-      email: json['email'] ?? '',
-      phone: json['phone'] ?? '',
-      avatar: json['avatar'] ?? '',
-      password: json['password'] ?? '',
+      id: _stringValue(json['id']),
+      name: _stringValue(json['name']),
+      email: _stringValue(json['email']),
+      phone: _stringValue(json['phone']),
+      avatar: _stringValue(json['avatar']),
+      password: _stringValue(json['password']),
       role: UserRole.values.firstWhere(
-        (role) => role.name == json['role'].toString().toLowerCase(),
+        (role) => role.name == _stringValue(json['role']).toLowerCase(),
         orElse: () => UserRole.customer,
       ),
-      favorites: favoritesData is List
-          ? List<String>.from(favoritesData)
-          : favoritesData is String
-          ? List<String>.from(jsonDecode(favoritesData))
-          : [],
+      favorites: _parseFavorites(json['favorites']),
     );
+  }
+
+  UserModel copyWith({List<String>? favorites}) {
+    return UserModel(
+      id: id,
+      name: name,
+      email: email,
+      phone: phone,
+      avatar: avatar,
+      password: password,
+      role: role,
+      favorites: favorites ?? this.favorites,
+    );
+  }
+
+  static String _stringValue(dynamic value) => value?.toString() ?? '';
+
+  static List<String> _parseFavorites(dynamic value) {
+    if (value is List) return value.map(_stringValue).toList();
+    if (value is! String || value.trim().isEmpty) return const [];
+
+    try {
+      final decoded = jsonDecode(value);
+      if (decoded is List) return decoded.map(_stringValue).toList();
+    } on FormatException {
+      return const [];
+    }
+
+    return const [];
   }
 
   Map<String, dynamic> toJson() {
