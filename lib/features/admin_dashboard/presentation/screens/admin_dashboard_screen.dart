@@ -582,22 +582,32 @@ class _WorkerApplicationCard extends StatelessWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      await context
-          .read<AdminDashboardCubit>()
-          .updateRequestStatus(worker, newStatus);
+      final cubit = context.read<AdminDashboardCubit>();
+      await cubit.updateRequestStatus(worker, newStatus);
 
-      if (context.mounted) {
+      if (!context.mounted) return;
+      final errorMessage = cubit.state.errorMessage;
+
+      if (errorMessage != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              accepting
-                  ? '${worker.name} has been approved.'
-                  : '${worker.name} has been rejected.',
-            ),
-            backgroundColor: accepting ? AppColors.success : AppColors.error,
+            content: Text(errorMessage),
+            backgroundColor: AppColors.error,
           ),
         );
+        return;
       }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            accepting
+                ? '${worker.name} has been approved.'
+                : '${worker.name} has been rejected.',
+          ),
+          backgroundColor: accepting ? AppColors.success : AppColors.error,
+        ),
+      );
     }
   }
 
@@ -678,7 +688,7 @@ class _SquareWorkerAvatar extends StatelessWidget {
           width: 56,
           height: 56,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => fallback,
+          errorBuilder: (_, _, _) => fallback,
         ),
       );
     }
@@ -691,7 +701,7 @@ class _SquareWorkerAvatar extends StatelessWidget {
           width: 56,
           height: 56,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => fallback,
+          errorBuilder: (_, _, _) => fallback,
         ),
       );
     }
