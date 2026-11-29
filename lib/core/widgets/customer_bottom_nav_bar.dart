@@ -1,46 +1,41 @@
 import 'package:flutter/material.dart';
 
+import 'package:khedma/core/theme/app_colors.dart';
+
 class CustomerBottomNavBar extends StatelessWidget {
-  final int currentIndex;
-  final ValueChanged<int> onTap;
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
 
   const CustomerBottomNavBar({
     super.key,
-    required this.currentIndex,
-    required this.onTap,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
   });
-
-  static const Color selectedColor = Color(0xFF397BA8);
-  static const Color unselectedColor = Color(0xFF9AA3AA);
 
   @override
   Widget build(BuildContext context) {
-    return BottomNavigationBar(
-      currentIndex: currentIndex,
-      onTap: onTap,
-      type: BottomNavigationBarType.fixed,
-      backgroundColor: Colors.white,
-      selectedItemColor: selectedColor,
-      unselectedItemColor: unselectedColor,
-      selectedFontSize: 11,
-      unselectedFontSize: 11,
-      showSelectedLabels: true,
-      showUnselectedLabels: true,
-      elevation: 8,
-      items: const [
-        BottomNavigationBarItem(
+    return NavigationBar(
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onDestinationSelected,
+      backgroundColor: AppColors.cardBackground,
+      indicatorColor: AppColors.primaryLight,
+      elevation: 0,
+      height: 70,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      destinations: const [
+        NavigationDestination(
           icon: Icon(Icons.home_outlined),
-          activeIcon: Icon(Icons.home),
+          selectedIcon: Icon(Icons.home),
           label: 'Home',
         ),
-        BottomNavigationBarItem(
+        NavigationDestination(
           icon: Icon(Icons.favorite_border),
-          activeIcon: Icon(Icons.favorite),
+          selectedIcon: Icon(Icons.favorite),
           label: 'Favorites',
         ),
-        BottomNavigationBarItem(
+        NavigationDestination(
           icon: Icon(Icons.person_outline),
-          activeIcon: Icon(Icons.person),
+          selectedIcon: Icon(Icons.person),
           label: 'Profile',
         ),
       ],

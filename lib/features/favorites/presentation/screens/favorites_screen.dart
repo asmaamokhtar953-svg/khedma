@@ -55,8 +55,8 @@ class FavoritesScreen extends StatelessWidget {
         },
       ),
       bottomNavigationBar: CustomerBottomNavBar(
-        currentIndex: 1,
-        onTap: (index) {
+        selectedIndex: 1,
+        onDestinationSelected: (index) {
           if (index == 0) {
             Navigator.pushReplacementNamed(context, AppRoutes.home);
           }
