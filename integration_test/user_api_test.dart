@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
 import 'package:khedma/core/network/user_api_service.dart';
 
 void main() {
-  test('User API CRUD operations', () async {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('User API CRUD operations', (tester) async {
     final service = UserApiService();
     String? userId;
 
