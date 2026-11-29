@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -75,32 +74,50 @@ class _EditWorkerProfileScreenState
   Future<void> _saveChanges() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final worker = widget.worker;
+    final isRejected = worker.status == WorkerStatus.rejected;
+
+    final newName = _nameController.text.trim();
+    final newBio = _bioController.text.trim();
+    final newProfession = _professionController.text.trim();
+    final newExperience = int.parse(_experienceController.text.trim());
+    final newArea = _areaController.text.trim();
+    final newPhone = _phoneController.text.trim();
+
+    // Partial update: only the fields that actually changed.
+    final changes = <String, dynamic>{};
+
+    if (newName != worker.name) changes['name'] = newName;
+    if (newBio != worker.bio) changes['bio'] = newBio;
+    if (newProfession != worker.profession) changes['job'] = newProfession;
+    if (newExperience != worker.experience) {
+      changes['experience'] = newExperience;
+    }
+    if (newArea != worker.area) changes['area'] = newArea;
+    if (newPhone != worker.phone) changes['phone'] = newPhone;
+
+    if (isRejected) {
+      changes['status'] = WorkerStatus.pending.name;
+    }
+
+    if (changes.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No changes to save'),
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _isSaving = true;
     });
 
-    final workerData = widget.worker.toJson();
-
-    workerData['name'] = _nameController.text.trim();
-    workerData['bio'] = _bioController.text.trim();
-    workerData['job'] = _professionController.text.trim();
-    workerData['experience'] =
-        int.parse(_experienceController.text.trim());
-    workerData['area'] = _areaController.text.trim();
-    workerData['phone'] = _phoneController.text.trim();
-
-    final isRejected =
-        widget.worker.status == WorkerStatus.rejected;
-
-    if (isRejected) {
-      workerData['status'] = WorkerStatus.pending.name;
-    }
-
     final success = await context
         .read<WorkerDashboardCubit>()
         .updateWorkerProfile(
-          widget.worker.id,
-          workerData,
+          worker.id,
+          changes,
         );
 
     if (!mounted) return;
@@ -123,9 +140,13 @@ class _EditWorkerProfileScreenState
       Navigator.pop(context);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Failed to update profile. Please try again.',
+        SnackBar(
+          content: const Text(
+            'Could not save changes. Please check your internet connection.',
+          ),
+          action: SnackBarAction(
+            label: 'Retry',
+            onPressed: _saveChanges,
           ),
         ),
       );

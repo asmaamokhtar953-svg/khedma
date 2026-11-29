@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -17,7 +16,7 @@ class WorkerDashboardScreen extends StatelessWidget {
     return BlocConsumer<WorkerDashboardCubit, WorkerDashboardState>(
       listenWhen: (previous, current) {
         if (current is WorkerDashboardError) {
-          return true;
+          return previous is! WorkerDashboardError;
         }
 
         if (previous is WorkerDashboardSuccess &&
@@ -140,6 +139,7 @@ class WorkerDashboardScreen extends StatelessWidget {
                     Expanded(
                       child: Container(
                         height: 80,
+                        margin: const EdgeInsets.only(left: 16),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,
@@ -188,6 +188,7 @@ class WorkerDashboardScreen extends StatelessWidget {
                     Expanded(
                       child: Container(
                         height: 80,
+                        margin: const EdgeInsets.only(right: 16),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,
@@ -229,7 +230,8 @@ class WorkerDashboardScreen extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 Container(
-                  width: 390,
+                  width: double.infinity,
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
                   padding: const EdgeInsets.symmetric(
                     vertical: 10,
                     horizontal: 10,
@@ -301,6 +303,40 @@ class WorkerDashboardScreen extends StatelessWidget {
               backgroundColor: AppColors.white,
               type: BottomNavigationBarType.fixed,
               elevation: 8,
+            ),
+          );
+        }
+
+        if (state is WorkerDashboardError) {
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.wifi_off_rounded,
+                      size: 48,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      state.message,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () =>
+                          context.read<WorkerDashboardCubit>().retry(),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
             ),
           );
         }
