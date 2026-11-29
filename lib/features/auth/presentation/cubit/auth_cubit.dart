@@ -52,6 +52,29 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  Future<bool> toggleFavorite(String workerId) async {
+    final currentState = state;
+    if (currentState is! AuthAuthenticated) return false;
+
+    final favorites = [...currentState.user.favorites];
+    if (favorites.contains(workerId)) {
+      favorites.remove(workerId);
+    } else {
+      favorites.add(workerId);
+    }
+
+    try {
+      final updatedUser = await userApiService.updateUser(
+        currentState.user.id,
+        currentState.user.copyWith(favorites: favorites).toJson(),
+      );
+      emit(AuthAuthenticated(updatedUser));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   void logOut() {
     emit(AuthInitial());
   }

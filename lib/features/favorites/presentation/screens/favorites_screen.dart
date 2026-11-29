@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/models/worker_model.dart';
-import '../../../../core/routes/app_routes.dart';
-import '../../../../core/widgets/customer_bottom_nav_bar.dart';
-import '../cubit/favorites_cubit.dart';
-import '../cubit/favorites_state.dart';
-import '../widgets/favorite_button.dart';
+import 'package:khedma/core/models/worker_model.dart';
+import 'package:khedma/core/routes/app_routes.dart';
+import 'package:khedma/core/widgets/customer_bottom_nav_bar.dart';
+import 'package:khedma/features/favorites/presentation/cubit/favorites_cubit.dart';
+import 'package:khedma/features/favorites/presentation/cubit/favorites_state.dart';
+import 'package:khedma/features/favorites/presentation/widgets/favorite_button.dart';
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
@@ -49,7 +49,6 @@ class FavoritesScreen extends StatelessWidget {
             itemCount: state.favorites.length,
             itemBuilder: (context, index) {
               final worker = state.favorites[index];
-
               return _WorkerCard(worker: worker);
             },
           );
