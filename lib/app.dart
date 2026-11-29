@@ -11,6 +11,8 @@ import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/home/presentation/screens/home_screen.dart';
 import 'features/worker_dashboard/presentation/screens/worker_dashboard_screen.dart';
 import 'features/admin_dashboard/presentation/screens/admin_dashboard_screen.dart';
+import 'features/favorites/presentation/screens/favorites_screen.dart';
+import 'features/search/presentation/screens/search_screen.dart';
 
 class KhedmaApp extends StatelessWidget {
   const KhedmaApp({super.key});
@@ -29,6 +31,8 @@ class KhedmaApp extends StatelessWidget {
           AppRoutes.home: (context) => HomeScreen(),
           AppRoutes.workerDashboard: (context) => WorkerDashboardScreen(),
           AppRoutes.adminDashboard: (context) => AdminDashboardScreen(),
+          AppRoutes.search: (context) => const SearchScreen(),
+          AppRoutes.favorites: (context) => const FavoritesScreen(),
         },
       ),
     );

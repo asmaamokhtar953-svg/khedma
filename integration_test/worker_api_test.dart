@@ -1,14 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
 import 'package:khedma/core/network/worker_api_service.dart';
-import 'package:khedma/core/network/api_client.dart';
 
 void main() {
-  test('Worker API CRUD operations', () async {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Worker API CRUD operations', (tester) async {
     final service = WorkerApiService();
     String? workerId;
 
     try {
-      final worker = await service.createWorker({
+      final workerData = <String, dynamic>{
         'name': 'Test Worker',
         'job': 'Plumber',
         'specialty': 'Water pipes',
@@ -23,7 +25,8 @@ void main() {
         'available': false,
         'portfolioImages': '[]',
         'reviews': '[]',
-      });
+      };
+      final worker = await service.createWorker(workerData);
 
       workerId = worker.id;
 
@@ -34,13 +37,14 @@ void main() {
       expect(result.id, worker.id);
 
       final updatedWorker = await service.updateWorker(worker.id, {
+        ...workerData,
         'name': 'Updated Worker',
       });
 
       expect(updatedWorker.name, 'Updated Worker');
     } finally {
       if (workerId != null) {
-        await ApiClient.dio.delete('/workers/$workerId');
+        await service.deleteWorker(workerId);
       }
     }
   });

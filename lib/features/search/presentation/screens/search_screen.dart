@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:khedma/core/models/worker_model.dart';
-import 'package:khedma/core/routes/app_routes.dart';
 import 'package:khedma/core/theme/app_colors.dart';
+import 'package:khedma/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:khedma/features/auth/presentation/cubit/auth_state.dart';
 
 import '../cubit/search_cubit.dart';
 import '../cubit/search_state.dart';
@@ -17,9 +18,7 @@ class SearchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => SearchCubit()..loadWorkers()),
-      ],
+      providers: [BlocProvider(create: (_) => SearchCubit()..loadWorkers())],
       child: const _SearchView(),
     );
   }
@@ -136,12 +135,19 @@ class _SearchField extends StatelessWidget {
           onChanged: onChanged,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: 'Search by name, profession, or location',
-            prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
+            hintText: 'Search by name, profession, specialty, or location',
+            prefixIcon: const Icon(
+              Icons.search,
+              color: AppColors.textSecondary,
+            ),
             suffixIcon: value.text.isEmpty
                 ? null
                 : IconButton(
-                    icon: const Icon(Icons.close, size: 18, color: AppColors.textSecondary),
+                    icon: const Icon(
+                      Icons.close,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
                     onPressed: () {
                       controller.clear();
                       onChanged('');
@@ -168,8 +174,15 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: AppColors.error),
-            const SizedBox(height: 12),
+            const Text(
+              'Unable to load workers',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.error,
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -199,8 +212,6 @@ class _EmptyResults extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_off, size: 64, color: AppColors.hintText),
-          SizedBox(height: 12),
           Text(
             'No results match your search',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
@@ -213,10 +224,7 @@ class _EmptyResults extends StatelessWidget {
 
 /// Result card — matches the "Worker card" component used on the Home
 /// screen exactly (rounded-square portrait, name, profession · area,
-/// star rating with review count, favorite icon, "From EGP x" footer).
-///
-/// Note: the heart icon is display-only here; wiring it up to actually
-/// save/remove a favorite belongs to the Favorites feature.
+/// star rating with review count, favorite action, and "From EGP x" footer.
 class _WorkerCard extends StatelessWidget {
   final WorkerModel worker;
 
@@ -224,73 +232,123 @@ class _WorkerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: () {
-        // Note: this navigation will only work once the app-wide routing
-        // (app.dart's onGenerateRoute) is wired up and WorkerDetailsScreen
-        // is actually implemented.
-        Navigator.pushNamed(context, AppRoutes.workerDetails, arguments: worker.id);
-      },
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.cardBackground,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: const [
-            BoxShadow(color: Color(0x0F173A64), blurRadius: 16, offset: Offset(0, 4)),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _WorkerPortrait(imageUrl: worker.avatar),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        worker.name,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${worker.profession} · ${worker.area}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(Icons.star, size: 12, color: AppColors.warning),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${worker.rating.toStringAsFixed(1)} (${worker.reviews.length} reviews)',
-                            style: const TextStyle(fontSize: 11, color: AppColors.textPrimary),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.favorite_border, size: 19, color: AppColors.textSecondary),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'From EGP ${worker.price}',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryColor),
-            ),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F173A64),
+            blurRadius: 16,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _WorkerPortrait(imageUrl: worker.avatar),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      worker.name,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${worker.profession} · ${worker.area}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.star,
+                          size: 12,
+                          color: AppColors.warning,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${worker.rating.toStringAsFixed(1)} (${worker.reviews.length} reviews)',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              _FavoriteButton(workerId: worker.id),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'From EGP ${worker.price}',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primaryColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FavoriteButton extends StatelessWidget {
+  final String workerId;
+
+  const _FavoriteButton({required this.workerId});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AuthCubit, AuthState>(
+      builder: (context, authState) {
+        final isAuthenticated = authState is AuthAuthenticated;
+        final isFavorite =
+            isAuthenticated && authState.user.favorites.contains(workerId);
+
+        return IconButton(
+          tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+          onPressed: isAuthenticated
+              ? () async {
+                  final saved = await context.read<AuthCubit>().toggleFavorite(
+                    workerId,
+                  );
+                  if (!context.mounted || saved) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Could not update favorites. Please try again.',
+                      ),
+                    ),
+                  );
+                }
+              : null,
+          icon: Icon(
+            isFavorite ? Icons.favorite : Icons.favorite_border,
+            size: 19,
+            color: isFavorite ? AppColors.error : AppColors.textSecondary,
+          ),
+        );
+      },
     );
   }
 }
