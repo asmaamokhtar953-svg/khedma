@@ -1,13 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:khedma/core/enums/worker_status.dart';
-import 'package:khedma/core/models/worker_model.dart';
 import 'package:khedma/core/network/worker_api_service.dart';
 
 import 'search_state.dart';
 
-/// بيجيب العمال المعتمدين من الـ API مرة واحدة،
-// — وبعد كده بيفلتر محليًا بالاسم أو المهنة أو المنطقة.
 class SearchCubit extends Cubit<SearchState> {
   final WorkerApiService _workerApiService;
 
@@ -16,61 +12,46 @@ class SearchCubit extends Cubit<SearchState> {
         super(const SearchState());
 
   Future<void> loadWorkers() async {
-    emit(state.copyWith(status: SearchStatus.loading));
-
+    emit(state.copyWith(status: SearchStatus.loading, clearErrorMessage: true));
     try {
       final workers = await _workerApiService.getWorkers();
-
-      final approvedWorkers = workers
-          .where((worker) => worker.status == WorkerStatus.approved)
-          .toList();
-
-      final results = _filterWorkers(approvedWorkers, state.query);
-
-      emit(
-        state.copyWith(
-          status: results.isEmpty ? SearchStatus.empty : SearchStatus.loaded,
-          allWorkers: approvedWorkers,
-          results: results,
-        ),
-      );
+      emit(state.copyWith(allWorkers: workers));
+      _applyQuery();
     } catch (_) {
       emit(
         state.copyWith(
           status: SearchStatus.error,
-          errorMessage: 'حدث خطأ أثناء تحميل العمال، حاول مرة تانية.',
+          errorMessage: 'Something went wrong while loading workers. Please try again.',
         ),
       );
     }
   }
 
-  /// بيتنادى مع تغيير نص البحث.
   void search(String query) {
-    final results = _filterWorkers(state.allWorkers, query);
+    emit(state.copyWith(query: query));
+    if (_isWaitingForData) return;
+    _applyQuery();
+  }
+
+  bool get _isWaitingForData =>
+      state.status == SearchStatus.initial ||
+      state.status == SearchStatus.loading ||
+      state.status == SearchStatus.error;
+
+  void _applyQuery() {
+    final query = state.query.trim().toLowerCase();
+    final results = state.allWorkers.where((worker) {
+      return query.isEmpty ||
+          worker.name.toLowerCase().contains(query) ||
+          worker.profession.toLowerCase().contains(query) ||
+          worker.area.toLowerCase().contains(query);
+    }).toList();
 
     emit(
       state.copyWith(
-        query: query,
-        results: results,
         status: results.isEmpty ? SearchStatus.empty : SearchStatus.loaded,
+        results: results,
       ),
     );
-  }
-
-  List<WorkerModel> _filterWorkers(
-    List<WorkerModel> workers,
-    String query,
-  ) {
-    final normalizedQuery = query.trim().toLowerCase();
-
-    if (normalizedQuery.isEmpty) {
-      return workers;
-    }
-
-    return workers.where((worker) {
-      return worker.name.toLowerCase().contains(normalizedQuery) ||
-          worker.profession.toLowerCase().contains(normalizedQuery) ||
-          worker.area.toLowerCase().contains(normalizedQuery);
-    }).toList();
   }
 }
