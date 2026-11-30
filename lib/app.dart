@@ -17,8 +17,11 @@ import 'features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'features/favorites/presentation/screens/favorites_screen.dart';
 
 import 'features/worker_dashboard/presentation/screens/worker_dashboard_screen.dart';
-import 'features/admin_dashboard/presentation/screens/admin_dashboard_screen.dart';
+
 import 'features/search/presentation/screens/search_screen.dart';
+import 'features/worker_dashboard/presentation/cubit/worker_dashboard_cubit.dart';
+import 'features/customer_profile/presentation/screens/customer_profile_screen.dart';
+import 'features/admin_dashboard/presentation/screens/admin_dashboard_screen.dart';
 
 class KhedmaApp extends StatelessWidget {
   const KhedmaApp({super.key});
@@ -28,6 +31,7 @@ class KhedmaApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => AuthCubit()),
+
         BlocProvider(create: (context) => FavoritesCubit()),
       ],
       child: BlocListener<AuthCubit, AuthState>(
@@ -51,12 +55,26 @@ class KhedmaApp extends StatelessWidget {
               child: const HomeScreen(),
             ),
 
-            AppRoutes.workerDashboard: (context) => WorkerDashboardScreen(),
+            AppRoutes.workerDashboard: (context) {
+              final authState = context.read<AuthCubit>().state;
 
-            AppRoutes.adminDashboard: (context) => AdminDashboardScreen(),
+              if (authState is AuthAuthenticated) {
+                return BlocProvider(
+                  create: (context) =>
+                      WorkerDashboardCubit()
+                        ..getWorkerDataByUserId(authState.user.id),
+                  child: WorkerDashboardScreen(),
+                );
+              }
 
+              return const LoginScreen();
+            },
             AppRoutes.search: (context) => const SearchScreen(),
+            AppRoutes.customerProfile: (context) =>
+                const CustomerProfileScreen(),
+
             AppRoutes.favorites: (context) => const FavoritesScreen(),
+            AppRoutes.adminDashboard: (context) => const AdminDashboardScreen(),
           },
         ),
       ),

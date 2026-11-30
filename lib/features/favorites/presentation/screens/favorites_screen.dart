@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:khedma/core/models/worker_model.dart';
-import 'package:khedma/core/routes/app_routes.dart';
-import 'package:khedma/core/widgets/customer_bottom_nav_bar.dart';
+
 import 'package:khedma/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:khedma/features/favorites/presentation/cubit/favorites_state.dart';
 import 'package:khedma/features/favorites/presentation/widgets/favorite_button.dart';
@@ -17,12 +16,7 @@ class FavoritesScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Favorites'),
         centerTitle: true,
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pushReplacementNamed(context, AppRoutes.home);
-          },
-          icon: const Icon(Icons.arrow_back),
-        ),
+        automaticallyImplyLeading: false,
       ),
       body: BlocBuilder<FavoritesCubit, FavoritesState>(
         builder: (context, state) {
@@ -52,14 +46,6 @@ class FavoritesScreen extends StatelessWidget {
               return _WorkerCard(worker: worker);
             },
           );
-        },
-      ),
-      bottomNavigationBar: CustomerBottomNavBar(
-        selectedIndex: 1,
-        onDestinationSelected: (index) {
-          if (index == 0) {
-            Navigator.pushReplacementNamed(context, AppRoutes.home);
-          }
         },
       ),
     );
