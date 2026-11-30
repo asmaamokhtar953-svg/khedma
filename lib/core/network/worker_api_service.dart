@@ -1,31 +1,50 @@
 import 'package:khedma/core/models/worker_model.dart';
+
 import 'api_client.dart';
 
 class WorkerApiService {
   Future<List<WorkerModel>> getWorkers() async {
     final response = await ApiClient.dio.get('/workers');
-    final List<dynamic> data = response.data;
-    return data.map((worker) => WorkerModel.fromJson(worker)).toList();
+    final data = response.data;
+    if (data is! List) {
+      throw const FormatException(
+        'Expected the workers response to be a list.',
+      );
+    }
+
+    return data
+        .map((worker) => WorkerModel.fromJson(_asJsonMap(worker)))
+        .toList();
   }
 
   Future<WorkerModel> getWorkerById(String id) async {
     final response = await ApiClient.dio.get('/workers/$id');
-    return WorkerModel.fromJson(response.data);
+
+    return WorkerModel.fromJson(_asJsonMap(response.data));
   }
 
   Future<WorkerModel> createWorker(Map<String, dynamic> workerData) async {
     final response = await ApiClient.dio.post('/workers', data: workerData);
-    return WorkerModel.fromJson(response.data);
+
+    return WorkerModel.fromJson(_asJsonMap(response.data));
   }
 
   Future<WorkerModel> updateWorker(
     String id,
     Map<String, dynamic> workerData,
   ) async {
-    final response = await ApiClient.dio.put(
-      '/workers/$id',
-      data: workerData,
-    );
-    return WorkerModel.fromJson(response.data);
+    final response = await ApiClient.dio.put('/workers/$id', data: workerData);
+
+    return WorkerModel.fromJson(_asJsonMap(response.data));
+  }
+
+  Future<void> deleteWorker(String id) async {
+    await ApiClient.dio.delete('/workers/$id');
+  }
+
+  Map<String, dynamic> _asJsonMap(dynamic value) {
+    if (value is Map<String, dynamic>) return value;
+    if (value is Map) return Map<String, dynamic>.from(value);
+    throw const FormatException('Expected a worker response object.');
   }
 }

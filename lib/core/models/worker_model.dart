@@ -4,6 +4,7 @@ import 'package:khedma/core/enums/worker_status.dart';
 
 class WorkerModel {
   final String id;
+  final String userId;
   final String name;
   final String profession;
   final String specialty;
@@ -21,6 +22,7 @@ class WorkerModel {
 
   WorkerModel({
     required this.id,
+    required this.userId,
     required this.name,
     required this.profession,
     required this.specialty,
@@ -39,20 +41,21 @@ class WorkerModel {
 
   factory WorkerModel.fromJson(Map<String, dynamic> json) {
     return WorkerModel(
-      id: json['id'].toString(),
-      name: json['name'] ?? '',
-      profession: json['job'] ?? '',
-      specialty: json['specialty'] ?? '',
-      experience: (json['experience'] ?? 0) as int,
-      area: json['area'] ?? '',
-      price: (json['price'] ?? 0) as int,
-      phone: json['phone'] ?? '',
-      bio: json['bio'] ?? '',
-      rating: (json['rating'] ?? 0).toDouble(),
-      avatar: json['avatar'] ?? '',
-      isAvailable: json['available'] ?? false,
+      id: _stringValue(json['id']),
+      userId: _stringValue(json['userId']),
+      name: _stringValue(json['name']),
+      profession: _stringValue(json['job']),
+      specialty: _stringValue(json['specialty']),
+      experience: _intValue(json['experience']),
+      area: _stringValue(json['area']),
+      price: _intValue(json['price']),
+      phone: _stringValue(json['phone']),
+      bio: _stringValue(json['bio']),
+      rating: _doubleValue(json['rating']),
+      avatar: _stringValue(json['avatar']),
+      isAvailable: _boolValue(json['available']),
       status: WorkerStatus.values.firstWhere(
-        (s) => s.name == json['status'],
+        (s) => s.name == _stringValue(json['status']).toLowerCase(),
         orElse: () => WorkerStatus.pending,
       ),
       portfolioImages: _parseImages(json['portfolioImages']),
@@ -62,6 +65,8 @@ class WorkerModel {
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
+      'userId': userId,
       'name': name,
       'job': profession,
       'specialty': specialty,
@@ -81,15 +86,47 @@ class WorkerModel {
 
   static List<String> _parseImages(dynamic value) {
     if (value == null) return [];
-    if (value is List) return List<String>.from(value);
-    return List<String>.from(jsonDecode(value));
+    final decoded = _decodeList(value);
+    return decoded?.map(_stringValue).toList() ?? const [];
   }
 
   static List<Map<String, dynamic>> _parseReviews(dynamic value) {
     if (value == null) return [];
-    if (value is List) {
-      return List<Map<String, dynamic>>.from(value);
+    final decoded = _decodeList(value);
+    if (decoded == null) return const [];
+    return decoded
+        .whereType<Map>()
+        .map((review) => Map<String, dynamic>.from(review))
+        .toList();
+  }
+
+  static List<dynamic>? _decodeList(dynamic value) {
+    if (value is List) return value;
+    if (value is! String || value.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(value);
+      return decoded is List ? decoded : null;
+    } on FormatException {
+      return null;
     }
-    return List<Map<String, dynamic>>.from(jsonDecode(value));
+  }
+
+  static String _stringValue(dynamic value) => value?.toString() ?? '';
+
+  static int _intValue(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(_stringValue(value)) ?? 0;
+  }
+
+  static double _doubleValue(dynamic value) {
+    if (value is num) return value.toDouble();
+    final parsed = double.tryParse(_stringValue(value));
+    return parsed != null && parsed.isFinite ? parsed : 0;
+  }
+
+  static bool _boolValue(dynamic value) {
+    if (value is bool) return value;
+    return _stringValue(value).toLowerCase() == 'true';
   }
 }
