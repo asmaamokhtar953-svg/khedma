@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:khedma/core/enums/worker_status.dart';
@@ -15,9 +14,9 @@ class AdminDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AdminDashboardCubit(
-        workerApiService: WorkerApiService(),
-      )..loadWorkers(),
+      create: (_) =>
+          AdminDashboardCubit(workerApiService: WorkerApiService())
+            ..loadWorkers(),
       child: const _AdminDashboardView(),
     );
   }
@@ -42,13 +41,8 @@ class _AdminDashboardViewState extends State<_AdminDashboardView> {
           if (state.isLoading && state.workers.isEmpty) {
             return const Column(
               children: [
-                _TopBlueHeader(
-                  onRefresh: null,
-                  onLogout: null,
-                ),
-                Expanded(
-                  child: Center(child: CircularProgressIndicator()),
-                ),
+                _TopBlueHeader(onRefresh: null, onLogout: null),
+                Expanded(child: Center(child: CircularProgressIndicator())),
               ],
             );
           }
@@ -170,9 +164,7 @@ class _AdminDashboardViewState extends State<_AdminDashboardView> {
               if (state.isUpdating)
                 Container(
                   color: AppColors.black.withValues(alpha: 0.15),
-                  child: const Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  child: const Center(child: CircularProgressIndicator()),
                 ),
             ],
           );
@@ -194,10 +186,7 @@ class _TopBlueHeader extends StatelessWidget {
   final VoidCallback? onRefresh;
   final VoidCallback? onLogout;
 
-  const _TopBlueHeader({
-    required this.onRefresh,
-    required this.onLogout,
-  });
+  const _TopBlueHeader({required this.onRefresh, required this.onLogout});
 
   @override
   Widget build(BuildContext context) {
@@ -205,9 +194,7 @@ class _TopBlueHeader extends StatelessWidget {
       width: double.infinity,
       decoration: const BoxDecoration(
         color: AppColors.primaryColor,
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
       child: SafeArea(
         bottom: false,
@@ -317,11 +304,7 @@ class _StatBox extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(
-            icon,
-            size: 18,
-            color: AppColors.textSecondary,
-          ),
+          Icon(icon, size: 18, color: AppColors.textSecondary),
           const SizedBox(height: 8),
           Text(
             '$count',
@@ -351,10 +334,7 @@ class _SegmentedTabs extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onChanged;
 
-  const _SegmentedTabs({
-    required this.selectedIndex,
-    required this.onChanged,
-  });
+  const _SegmentedTabs({required this.selectedIndex, required this.onChanged});
 
   static const _tabs = ['Pending', 'Approved', 'Rejected'];
 
@@ -366,9 +346,7 @@ class _SegmentedTabs extends StatelessWidget {
 
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.only(
-              right: index < _tabs.length - 1 ? 8 : 0,
-            ),
+            padding: EdgeInsets.only(right: index < _tabs.length - 1 ? 8 : 0),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: () => onChanged(index),
@@ -418,8 +396,7 @@ class _WorkerApplicationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitleParts = <String>[
-      if (worker.experience > 0)
-        '${worker.experience} years experience',
+      if (worker.experience > 0) '${worker.experience} years experience',
       if (worker.area.isNotEmpty) worker.area,
     ];
 
@@ -456,9 +433,7 @@ class _WorkerApplicationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        worker.name.isEmpty
-                            ? 'Unnamed Worker'
-                            : worker.name,
+                        worker.name.isEmpty ? 'Unnamed Worker' : worker.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -574,9 +549,7 @@ class _WorkerApplicationCard extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          accepting ? 'Approve application?' : 'Reject application?',
-        ),
+        title: Text(accepting ? 'Approve application?' : 'Reject application?'),
         content: Text(
           'Are you sure you want to ${accepting ? 'approve' : 'reject'} ${worker.name}\'s application?',
         ),
@@ -587,8 +560,9 @@ class _WorkerApplicationCard extends StatelessWidget {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor:
-                  accepting ? AppColors.primaryColor : AppColors.error,
+              backgroundColor: accepting
+                  ? AppColors.primaryColor
+                  : AppColors.error,
               foregroundColor: AppColors.white,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -609,17 +583,16 @@ class _WorkerApplicationCard extends StatelessWidget {
     final errorMessage = cubit.state.errorMessage;
     final isSuccess = errorMessage == null;
 
-    final message = isSuccess
-        ? '${worker.name} has been ${accepting ? 'approved' : 'rejected'}.'
-        : errorMessage;
+    final message =
+        errorMessage ??
+        '${worker.name} has been ${accepting ? 'approved' : 'rejected'}.';
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor:
-              isSuccess ? AppColors.success : AppColors.error,
+          backgroundColor: isSuccess ? AppColors.success : AppColors.error,
         ),
       );
   }
@@ -628,9 +601,7 @@ class _WorkerApplicationCard extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          worker.name.isEmpty ? 'Worker Details' : worker.name,
-        ),
+        title: Text(worker.name.isEmpty ? 'Worker Details' : worker.name),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -648,14 +619,9 @@ class _WorkerApplicationCard extends StatelessWidget {
               _DetailRow(label: 'Rating', value: '${worker.rating}'),
               _DetailRow(
                 label: 'Availability',
-                value: worker.isAvailable
-                    ? 'Available'
-                    : 'Not available',
+                value: worker.isAvailable ? 'Available' : 'Not available',
               ),
-              _DetailRow(
-                label: 'Status',
-                value: worker.status.name,
-              ),
+              _DetailRow(label: 'Status', value: worker.status.name),
               if (worker.bio.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 const Text(
@@ -747,10 +713,7 @@ class _EmptyApplicationsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        vertical: 44,
-        horizontal: 20,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 44, horizontal: 20),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
@@ -758,11 +721,7 @@ class _EmptyApplicationsCard extends StatelessWidget {
       ),
       child: const Column(
         children: [
-          Icon(
-            Icons.inbox_outlined,
-            size: 46,
-            color: AppColors.hintText,
-          ),
+          Icon(Icons.inbox_outlined, size: 46, color: AppColors.hintText),
           SizedBox(height: 10),
           Text(
             'No requests found',
@@ -782,32 +741,20 @@ class _InlineErrorBanner extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _InlineErrorBanner({
-    required this.message,
-    required this.onRetry,
-  });
+  const _InlineErrorBanner({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.error.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.error.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.error_outline,
-            color: AppColors.error,
-            size: 20,
-          ),
+          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -818,10 +765,7 @@ class _InlineErrorBanner extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(
-            onPressed: onRetry,
-            child: const Text('Retry'),
-          ),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
       ),
     );
@@ -832,10 +776,7 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _DetailRow({
-    required this.label,
-    required this.value,
-  });
+  const _DetailRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -853,10 +794,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _ErrorView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -872,15 +810,9 @@ class _ErrorView extends StatelessWidget {
               color: AppColors.error,
             ),
             const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: onRetry,
-              child: const Text('Retry'),
-            ),
+            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
           ],
         ),
       ),
