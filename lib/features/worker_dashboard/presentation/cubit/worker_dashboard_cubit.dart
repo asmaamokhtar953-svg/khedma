@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:khedma/core/network/worker_api_service.dart';
+
 import 'worker_dashboard_state.dart';
 
 class WorkerDashboardCubit extends Cubit<WorkerDashboardState> {
@@ -15,21 +17,31 @@ class WorkerDashboardCubit extends Cubit<WorkerDashboardState> {
   bool _isFetching = false;
   bool _isUpdating = false;
 
+  Future<void> getWorkerDataByUserId(String userId) async {
+    try {
+      emit(WorkerDashboardLoading());
+
+      final workers = await workerApiService.getWorkers();
+
+      final worker = workers.firstWhere((worker) => worker.userId == userId);
+
+      await getWorkerData(worker.id);
+    } catch (e) {
+      emit(WorkerDashboardError(_friendlyError(e)));
+    }
+  }
+
   Future<void> getWorkerData(String id) async {
     _workerId = id;
     _refreshTimer?.cancel();
 
     await _fetchWorkerData(id, showLoading: true);
 
-    _refreshTimer = Timer.periodic(
-      const Duration(seconds: 10),
-      (timer) {
-        _fetchWorkerData(id, showLoading: false);
-      },
-    );
+    _refreshTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
+      _fetchWorkerData(id, showLoading: false);
+    });
   }
 
-  // Used by the Retry button on the dashboard error view.
   void retry() {
     final id = _workerId;
     if (id != null) {
@@ -37,10 +49,7 @@ class WorkerDashboardCubit extends Cubit<WorkerDashboardState> {
     }
   }
 
-  Future<void> _fetchWorkerData(
-    String id, {
-    required bool showLoading,
-  }) async {
+  Future<void> _fetchWorkerData(String id, {required bool showLoading}) async {
     if (_isFetching || _isUpdating) return;
 
     _isFetching = true;
@@ -73,10 +82,7 @@ class WorkerDashboardCubit extends Cubit<WorkerDashboardState> {
     _isUpdating = true;
 
     try {
-      final updatedWorker = await workerApiService.updateWorker(
-        id,
-        changes,
-      );
+      final updatedWorker = await workerApiService.updateWorker(id, changes);
 
       emit(WorkerDashboardSuccess(updatedWorker));
       return true;

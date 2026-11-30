@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,15 +7,9 @@ import 'package:khedma/core/routes/app_routes.dart';
 
 import 'package:khedma/core/models/user_model.dart';
 import 'package:khedma/core/theme/app_colors.dart';
-import 'package:khedma/core/widgets/customer_bottom_nav_bar.dart';
 
 class CustomerProfileScreen extends StatelessWidget {
-  final ValueChanged<int> onNavigationTap;
-
-  const CustomerProfileScreen({
-    super.key,
-    required this.onNavigationTap,
-  });
+  const CustomerProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +23,7 @@ class CustomerProfileScreen extends StatelessWidget {
             appBar: AppBar(
               title: const Text(
                 'My Profile',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
               ),
               centerTitle: false,
               automaticallyImplyLeading: false,
@@ -51,9 +41,7 @@ class CustomerProfileScreen extends StatelessWidget {
 
                     const SizedBox(height: 32),
 
-                    const _SectionTitle(
-                      title: 'Personal Information',
-                    ),
+                    const _SectionTitle(title: 'Personal Information'),
 
                     const SizedBox(height: 14),
 
@@ -63,10 +51,7 @@ class CustomerProfileScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.cardBackground,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: AppColors.border,
-                          width: 1,
-                        ),
+                        border: Border.all(color: AppColors.border, width: 1),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.04),
@@ -84,17 +69,13 @@ class CustomerProfileScreen extends StatelessWidget {
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Divider(
-                              color: AppColors.border,
-                              height: 1,
-                            ),
+                            child: Divider(color: AppColors.border, height: 1),
                           ),
                           _ProfileInfoRow(
                             icon: Icons.email_outlined,
                             title: 'Email Address',
                             value: user.email,
                           ),
-                        
                         ],
                       ),
                     ),
@@ -114,10 +95,7 @@ class CustomerProfileScreen extends StatelessWidget {
                             (route) => false,
                           );
                         },
-                        icon: const Icon(
-                          Icons.logout_rounded,
-                          size: 20,
-                        ),
+                        icon: const Icon(Icons.logout_rounded, size: 20),
                         label: const Text(
                           'Log Out',
                           style: TextStyle(
@@ -131,8 +109,7 @@ class CustomerProfileScreen extends StatelessWidget {
                           side: BorderSide(
                             color: AppColors.error.withOpacity(0.5),
                           ),
-                          backgroundColor:
-                              AppColors.error.withOpacity(0.04),
+                          backgroundColor: AppColors.error.withOpacity(0.04),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -143,24 +120,15 @@ class CustomerProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
-            bottomNavigationBar: CustomerBottomNavBar(
-              selectedIndex: 2,
-              onDestinationSelected: onNavigationTap,
-            ),
           );
         }
 
-        return const Scaffold(
-          body: Center(
-            child: CircularProgressIndicator(),
-          ),
-        );
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
       },
     );
   }
 }
 
-// Profile Header
 class _ProfileHeader extends StatelessWidget {
   final UserModel user;
 
@@ -192,7 +160,6 @@ class _ProfileHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         child: Stack(
           children: [
-            // Decorative circles
             Positioned(
               top: -40,
               right: -30,
@@ -205,10 +172,7 @@ class _ProfileHeader extends StatelessWidget {
             ),
 
             Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 32,
-                horizontal: 20,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -232,7 +196,6 @@ class _ProfileHeader extends StatelessWidget {
 
                     const SizedBox(height: 8),
 
-                    // Email pill
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -268,10 +231,7 @@ class _DecorCircle extends StatelessWidget {
   final double size;
   final double opacity;
 
-  const _DecorCircle({
-    required this.size,
-    required this.opacity,
-  });
+  const _DecorCircle({required this.size, required this.opacity});
 
   @override
   Widget build(BuildContext context) {
@@ -345,7 +305,6 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-// Section Title with accent bar
 class _SectionTitle extends StatelessWidget {
   final String title;
 
@@ -377,7 +336,6 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-// Reusable Information Row
 class _ProfileInfoRow extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -400,11 +358,7 @@ class _ProfileInfoRow extends StatelessWidget {
             color: AppColors.primaryLight,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(
-            icon,
-            color: AppColors.primaryColor,
-            size: 23,
-          ),
+          child: Icon(icon, color: AppColors.primaryColor, size: 23),
         ),
 
         const SizedBox(width: 14),
