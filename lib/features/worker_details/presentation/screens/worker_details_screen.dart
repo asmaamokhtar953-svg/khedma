@@ -10,7 +10,6 @@ import 'package:khedma/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:khedma/features/auth/presentation/cubit/auth_state.dart';
 
 import 'package:khedma/features/favorites/presentation/widgets/favorite_button.dart';
-
 import 'package:khedma/features/reviews/presentation/widgets/reviews_section.dart';
 
 import 'package:khedma/features/worker_details/presentation/cubit/worker_details_cubit.dart';
@@ -52,33 +51,24 @@ class _WorkerDetailsView extends StatelessWidget {
             title: const Text('Professional profile'),
             centerTitle: false,
             actions: [
-              if (loaded != null)
-                FavoriteButton(worker: loaded),
+              if (loaded != null) FavoriteButton(worker: loaded),
             ],
           ),
           body: switch (state) {
-            WorkerDetailsLoading() =>
-              const Center(
+            WorkerDetailsLoading() => const Center(
                 child: CircularProgressIndicator(),
               ),
-
-            WorkerDetailsEmpty() =>
-              const _Message(
+            WorkerDetailsEmpty() => const _Message(
                 icon: Icons.person_off_outlined,
                 text: 'This worker is no longer available.',
               ),
-
-            WorkerDetailsError(:final message) =>
-              _Message(
+            WorkerDetailsError(:final message) => _Message(
                 icon: Icons.error_outline,
                 text: message,
                 onRetry: () {
-                  context
-                      .read<WorkerDetailsCubit>()
-                      .load(workerId);
+                  context.read<WorkerDetailsCubit>().load(workerId);
                 },
               ),
-
             WorkerDetailsLoaded(:final worker) =>
               _buildLoadedContent(context, worker),
           },
@@ -99,17 +89,13 @@ class _WorkerDetailsView extends StatelessWidget {
   ) {
     return RefreshIndicator(
       onRefresh: () {
-        return context
-            .read<WorkerDetailsCubit>()
-            .load(workerId);
+        return context.read<WorkerDetailsCubit>().load(workerId);
       },
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           WorkerHeaderCard(worker: worker),
-
           const SizedBox(height: 16),
-
           BlocBuilder<AuthCubit, AuthState>(
             builder: (context, authState) {
               final isAuthenticated =
@@ -119,10 +105,10 @@ class _WorkerDetailsView extends StatelessWidget {
                 workerId: worker.id,
                 customerId: isAuthenticated
                     ? authState.user.id
-                    : null,
+                    : '',
                 customerName: isAuthenticated
                     ? authState.user.name
-                    : null,
+                    : 'Guest',
               );
             },
           ),
@@ -153,15 +139,9 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 48,
-            ),
+            Icon(icon, size: 48),
             const SizedBox(height: 12),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-            ),
+            Text(text, textAlign: TextAlign.center),
             if (onRetry != null) ...[
               const SizedBox(height: 12),
               FilledButton(
@@ -207,8 +187,7 @@ class WorkerHeaderCard extends StatelessWidget {
                     ? Container(
                         width: 72,
                         height: 72,
-                        color: theme.colorScheme.primary
-                            .withOpacity(0.1),
+                        color: theme.colorScheme.primary.withOpacity(0.1),
                         child: Icon(
                           Icons.person,
                           color: theme.colorScheme.primary,
@@ -219,16 +198,11 @@ class WorkerHeaderCard extends StatelessWidget {
                         width: 72,
                         height: 72,
                         fit: BoxFit.cover,
-                        errorBuilder: (
-                          context,
-                          error,
-                          stackTrace,
-                        ) {
+                        errorBuilder: (context, error, stackTrace) {
                           return Container(
                             width: 72,
                             height: 72,
-                            color: theme.colorScheme.primary
-                                .withOpacity(0.1),
+                            color: theme.colorScheme.primary.withOpacity(0.1),
                             child: Icon(
                               Icons.person,
                               color: theme.colorScheme.primary,
@@ -237,9 +211,7 @@ class WorkerHeaderCard extends StatelessWidget {
                         },
                       ),
               ),
-
               const SizedBox(width: 12),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,33 +222,26 @@ class WorkerHeaderCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-
                     const SizedBox(height: 2),
-
                     Text(
                       worker.profession,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.primary,
                       ),
                     ),
-
                     if (worker.specialty.trim().isNotEmpty)
                       Text(
                         worker.specialty,
                         style: theme.textTheme.bodySmall,
                       ),
-
                     const SizedBox(height: 4),
-
                     Row(
                       children: [
                         const Icon(
                           Icons.location_on_outlined,
                           size: 14,
                         ),
-
                         const SizedBox(width: 2),
-
                         Expanded(
                           child: Text(
                             worker.area,
@@ -291,9 +256,7 @@ class WorkerHeaderCard extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 16),
-
           Row(
             children: [
               _Stat(
@@ -302,31 +265,25 @@ class WorkerHeaderCard extends StatelessWidget {
                     : '${worker.rating.toStringAsFixed(1)} / 5',
                 label: '${worker.reviews.length} reviews',
               ),
-
               _Stat(
                 value: '${worker.experience} years',
                 label: 'Experience',
               ),
-
               _Stat(
                 value: 'EGP ${worker.price}',
                 label: 'Starting from',
               ),
             ],
           ),
-
           if (worker.bio.trim().isNotEmpty) ...[
             const SizedBox(height: 16),
-
             Text(
               'About',
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
-
             const SizedBox(height: 4),
-
             Text(
               worker.bio,
               style: theme.textTheme.bodyMedium,
@@ -363,9 +320,7 @@ class _Stat extends StatelessWidget {
               color: theme.colorScheme.primary,
             ),
           ),
-
           const SizedBox(height: 2),
-
           Text(
             label,
             style: theme.textTheme.bodySmall,
@@ -399,9 +354,7 @@ class ContactBar extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(
-            content: Text(errorMsg),
-          ),
+          SnackBar(content: Text(errorMsg)),
         );
     }
   }
@@ -419,10 +372,7 @@ class ContactBar extends StatelessWidget {
           children: [
             Expanded(
               child: FilledButton.icon(
-                icon: const Icon(
-                  Icons.call_outlined,
-                  size: 18,
-                ),
+                icon: const Icon(Icons.call_outlined, size: 18),
                 label: Text('Call $firstName'),
                 onPressed: () {
                   _run(
@@ -433,9 +383,7 @@ class ContactBar extends StatelessWidget {
                 },
               ),
             ),
-
             const SizedBox(width: 12),
-
             Expanded(
               child: FilledButton.tonalIcon(
                 icon: const Icon(
@@ -463,10 +411,7 @@ class ContactBar extends StatelessWidget {
 
 class ContactLauncher {
   static String _normalize(String raw) {
-    var digits = raw.replaceAll(
-      RegExp(r'[^0-9]'),
-      '',
-    );
+    var digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (digits.startsWith('00')) {
       digits = digits.substring(2);
@@ -513,9 +458,7 @@ class ContactLauncher {
       return false;
     }
 
-    final uri = Uri.parse(
-      'https://wa.me/$normalizedPhone',
-    );
+    final uri = Uri.parse('https://wa.me/$normalizedPhone');
 
     try {
       return await launchUrl(
