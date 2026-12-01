@@ -24,7 +24,6 @@ class _WorkerRegistrationScreenState extends State<WorkerRegistrationScreen> {
   final experienceController = TextEditingController();
   final bioController = TextEditingController();
   final areaController = TextEditingController();
-  final priceController = TextEditingController();
   final phoneController = TextEditingController();
 
   String? selectedProfession;
@@ -44,7 +43,6 @@ class _WorkerRegistrationScreenState extends State<WorkerRegistrationScreen> {
     experienceController.dispose();
     bioController.dispose();
     areaController.dispose();
-    priceController.dispose();
     phoneController.dispose();
     super.dispose();
   }
@@ -69,7 +67,6 @@ class _WorkerRegistrationScreenState extends State<WorkerRegistrationScreen> {
       'specialty': '',
       'experience': int.tryParse(experienceController.text) ?? 0,
       'area': areaController.text.trim(),
-      'price': int.tryParse(priceController.text) ?? 0,
       'phone': phoneController.text.trim(),
       'bio': bioController.text.trim(),
       'rating': 0.0,
@@ -322,13 +319,7 @@ class _WorkerRegistrationScreenState extends State<WorkerRegistrationScreen> {
                               hint: 'Enter your area',
                               controller: areaController,
                             ),
-                            SizedBox(height: 16),
-                            buildTextField(
-                              label: 'Price (EGP per visit)',
-                              hint: 'Enter your price',
-                              controller: priceController,
-                              keyboardType: TextInputType.number,
-                            ),
+
                             SizedBox(height: 16),
                             buildTextField(
                               label: 'Phone Number',

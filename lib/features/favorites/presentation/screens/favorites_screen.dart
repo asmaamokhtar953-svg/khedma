@@ -94,7 +94,6 @@ class _WorkerCard extends StatelessWidget {
                 const Icon(Icons.star, color: Colors.amber, size: 18),
                 Text(' ${worker.rating}'),
                 const SizedBox(width: 12),
-                Text('From ${worker.price} EGP'),
               ],
             ),
           ],

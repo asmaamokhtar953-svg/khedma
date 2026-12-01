@@ -33,7 +33,7 @@ void main() {
       final worker = WorkerModel.fromJson({
         'id': 'worker-1',
         'experience': '4',
-        'price': 250.8,
+
         'rating': '4.5',
         'available': 'true',
         'status': 'approved',
@@ -42,7 +42,7 @@ void main() {
       });
 
       expect(worker.experience, 4);
-      expect(worker.price, 250);
+
       expect(worker.rating, 4.5);
       expect(worker.isAvailable, isTrue);
       expect(worker.status, WorkerStatus.approved);
@@ -55,14 +55,13 @@ void main() {
     test('uses defaults for invalid or missing values', () {
       final worker = WorkerModel.fromJson({
         'experience': 'unknown',
-        'price': null,
         'rating': 'NaN',
         'portfolioImages': '{bad json}',
         'reviews': 'not a list',
       });
 
       expect(worker.experience, 0);
-      expect(worker.price, 0);
+
       expect(worker.rating, 0);
       expect(worker.status, WorkerStatus.pending);
       expect(worker.portfolioImages, isEmpty);

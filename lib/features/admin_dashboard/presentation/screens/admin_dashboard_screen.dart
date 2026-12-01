@@ -615,7 +615,6 @@ class _WorkerApplicationCard extends StatelessWidget {
               ),
               _DetailRow(label: 'Area', value: worker.area),
               _DetailRow(label: 'Phone', value: worker.phone),
-              _DetailRow(label: 'Price', value: '${worker.price} EGP'),
               _DetailRow(label: 'Rating', value: '${worker.rating}'),
               _DetailRow(
                 label: 'Availability',

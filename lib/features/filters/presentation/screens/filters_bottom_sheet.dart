@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:khedma/core/theme/app_colors.dart';
+
 import '../cubit/filters_cubit.dart';
 import '../cubit/filters_state.dart';
 
@@ -28,9 +28,7 @@ class FiltersBottomSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
             decoration: const BoxDecoration(
               color: AppColors.backgroundColor,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(24),
-              ),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: SafeArea(
               top: false,
@@ -99,15 +97,11 @@ class FiltersBottomSheet extends StatelessWidget {
                         fillColor: AppColors.white,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: AppColors.border,
-                          ),
+                          borderSide: const BorderSide(color: AppColors.border),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: AppColors.border,
-                          ),
+                          borderSide: const BorderSide(color: AppColors.border),
                         ),
                       ),
                       items: [
@@ -116,7 +110,7 @@ class FiltersBottomSheet extends StatelessWidget {
                           child: Text('All areas'),
                         ),
                         ...areas.map(
-                              (area) => DropdownMenuItem<String>(
+                          (area) => DropdownMenuItem<String>(
                             value: area,
                             child: Text(area),
                           ),
@@ -126,67 +120,6 @@ class FiltersBottomSheet extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 30),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text(
-                          'Price range',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          'Per visit',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primaryColor,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _PriceBox(
-                            label: 'Minimum',
-                            value: state.minPrice.round(),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _PriceBox(
-                            label: 'Maximum',
-                            value: state.maxPrice.round(),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    RangeSlider(
-                      values: RangeValues(
-                        state.minPrice.clamp(0.0, 5000.0).toDouble(),
-                        state.maxPrice.clamp(0.0, 5000.0).toDouble(),
-                      ),
-                      min: 0,
-                      max: 5000,
-                      divisions: 100,
-                      activeColor: AppColors.primaryColor,
-                      inactiveColor: AppColors.border,
-                      onChanged: (range) {
-                        cubit.updatePriceRange(
-                          range.start,
-                          range.end,
-                        );
-                      },
-                    ),
-
-                    const SizedBox(height: 22),
 
                     const Text(
                       'Rating',
@@ -259,48 +192,6 @@ class FiltersBottomSheet extends StatelessWidget {
   }
 }
 
-class _PriceBox extends StatelessWidget {
-  final String label;
-  final int value;
-
-  const _PriceBox({
-    required this.label,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'EGP $value',
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _RatingOption extends StatelessWidget {
   final String label;
   final bool selected;
@@ -319,25 +210,18 @@ class _RatingOption extends StatelessWidget {
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 13),
-          backgroundColor: selected
-              ? AppColors.primaryLight
-              : AppColors.white,
+          backgroundColor: selected ? AppColors.primaryLight : AppColors.white,
           foregroundColor: selected
               ? AppColors.primaryColor
               : AppColors.textSecondary,
           side: BorderSide(
-            color: selected
-                ? AppColors.primaryColor
-                : AppColors.border,
+            color: selected ? AppColors.primaryColor : AppColors.border,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 12),
-        ),
+        child: Text(label, style: const TextStyle(fontSize: 12)),
       ),
     );
   }
