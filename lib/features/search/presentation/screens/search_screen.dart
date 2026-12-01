@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,12 +7,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:khedma/core/models/worker_model.dart';
 import 'package:khedma/core/theme/app_colors.dart';
 
-import '../../../favorites/presentation/cubit/favorites_state.dart';
+import 'package:khedma/features/favorites/presentation/cubit/favorites_cubit.dart';
+import 'package:khedma/features/favorites/presentation/cubit/favorites_state.dart';
+
+import 'package:khedma/features/filters/presentation/cubit/filters_cubit.dart';
+import 'package:khedma/features/filters/presentation/cubit/filters_state.dart';
+import 'package:khedma/features/filters/presentation/screens/filters_bottom_sheet.dart';
 
 import 'package:khedma/features/search/presentation/cubit/search_cubit.dart';
 import 'package:khedma/features/search/presentation/cubit/search_state.dart';
 
-import 'package:khedma/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:khedma/features/worker_details/presentation/screens/worker_details_screen.dart';
 
 class SearchScreen extends StatelessWidget {
@@ -20,7 +25,14 @@ class SearchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [BlocProvider(create: (_) => SearchCubit()..loadWorkers())],
+      providers: [
+        BlocProvider(
+          create: (_) => SearchCubit()..loadWorkers(),
+        ),
+        BlocProvider(
+          create: (_) => FiltersCubit(),
+        ),
+      ],
       child: const _SearchView(),
     );
   }
@@ -35,7 +47,10 @@ class _SearchView extends StatefulWidget {
 
 class _SearchViewState extends State<_SearchView> {
   final TextEditingController _searchController = TextEditingController();
+
   Timer? _debounce;
+
+  FiltersState? _appliedFilters;
 
   @override
   void dispose() {
@@ -46,24 +61,112 @@ class _SearchViewState extends State<_SearchView> {
 
   void _onQueryChanged(String value) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350), () {
-      if (!mounted) return;
-      context.read<SearchCubit>().search(value);
-    });
+
+    _debounce = Timer(
+      const Duration(milliseconds: 350),
+          () {
+        if (!mounted) return;
+
+        context.read<SearchCubit>().search(value);
+      },
+    );
+  }
+
+  void _openFilters() {
+    final searchState = context.read<SearchCubit>().state;
+
+    final areas = searchState.allWorkers
+        .map((worker) => worker.area.trim())
+        .where((area) => area.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+
+    final filtersCubit = context.read<FiltersCubit>();
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (bottomSheetContext) {
+        return FiltersBottomSheet(
+          cubit: filtersCubit,
+          areas: areas,
+          onApply: (filters) {
+            setState(() {
+              _appliedFilters = filters;
+            });
+          },
+        );
+      },
+    );
+  }
+
+  List<WorkerModel> _filterWorkers(List<WorkerModel> workers) {
+    final filters = _appliedFilters;
+
+    return workers.where((worker) {
+      if (filters == null) {
+        return true;
+      }
+
+      // Area filter.
+      if (filters.selectedArea != null &&
+          worker.area.toLowerCase().trim() !=
+              filters.selectedArea!.toLowerCase().trim()) {
+        return false;
+      }
+
+      // Price range filter.
+      if (worker.price < filters.minPrice ||
+          worker.price > filters.maxPrice) {
+        return false;
+      }
+
+      // Minimum rating filter.
+      if (worker.rating < filters.minRating) {
+        return false;
+      }
+
+      return true;
+    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Search')),
+      appBar: AppBar(
+        title: const Text('Search'),
+      ),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-              child: _SearchField(
-                controller: _searchController,
-                onChanged: _onQueryChanged,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _SearchField(
+                      controller: _searchController,
+                      onChanged: _onQueryChanged,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: IconButton(
+                      tooltip: 'Filters',
+                      onPressed: _openFilters,
+                      icon: const Icon(
+                        Icons.tune,
+                        color: AppColors.primaryColor,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -81,7 +184,9 @@ class _SearchViewState extends State<_SearchView> {
           case SearchStatus.loading:
             return const SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
             );
 
           case SearchStatus.error:
@@ -89,7 +194,9 @@ class _SearchViewState extends State<_SearchView> {
               hasScrollBody: false,
               child: _ErrorView(
                 message: state.errorMessage ?? 'Something went wrong.',
-                onRetry: () => context.read<SearchCubit>().loadWorkers(),
+                onRetry: () {
+                  context.read<SearchCubit>().loadWorkers();
+                },
               ),
             );
 
@@ -100,15 +207,28 @@ class _SearchViewState extends State<_SearchView> {
             );
 
           case SearchStatus.loaded:
+            final filteredWorkers = _filterWorkers(state.results);
+
+            if (filteredWorkers.isEmpty) {
+              return const SliverFillRemaining(
+                hasScrollBody: false,
+                child: _EmptyResults(),
+              );
+            }
+
             return SliverPadding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
-                  (context, index) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _WorkerCard(worker: state.results[index]),
-                  ),
-                  childCount: state.results.length,
+                      (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _WorkerCard(
+                        worker: filteredWorkers[index],
+                      ),
+                    );
+                  },
+                  childCount: filteredWorkers.length,
                 ),
               ),
             );
@@ -122,7 +242,10 @@ class _SearchField extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
 
-  const _SearchField({required this.controller, required this.onChanged});
+  const _SearchField({
+    required this.controller,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -142,16 +265,16 @@ class _SearchField extends StatelessWidget {
             suffixIcon: value.text.isEmpty
                 ? null
                 : IconButton(
-                    icon: const Icon(
-                      Icons.close,
-                      size: 18,
-                      color: AppColors.textSecondary,
-                    ),
-                    onPressed: () {
-                      controller.clear();
-                      onChanged('');
-                    },
-                  ),
+              icon: const Icon(
+                Icons.close,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
+              onPressed: () {
+                controller.clear();
+                onChanged('');
+              },
+            ),
           ),
         );
       },
@@ -163,7 +286,10 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _ErrorView({required this.message, required this.onRetry});
+  const _ErrorView({
+    required this.message,
+    required this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +311,9 @@ class _ErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.error),
+              style: const TextStyle(
+                color: AppColors.error,
+              ),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -212,8 +340,12 @@ class _EmptyResults extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'No results match your search',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
+            'No workers match your search or filters',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 15,
+            ),
           ),
         ],
       ),
@@ -224,7 +356,9 @@ class _EmptyResults extends StatelessWidget {
 class _WorkerCard extends StatelessWidget {
   final WorkerModel worker;
 
-  const _WorkerCard({required this.worker});
+  const _WorkerCard({
+    required this.worker,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +367,9 @@ class _WorkerCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => WorkerDetailsScreen(workerId: worker.id),
+            builder: (context) => WorkerDetailsScreen(
+              workerId: worker.id,
+            ),
           ),
         );
       },
@@ -257,7 +393,9 @@ class _WorkerCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _WorkerPortrait(imageUrl: worker.avatar),
+                _WorkerPortrait(
+                  imageUrl: worker.avatar,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -322,25 +460,33 @@ class _WorkerCard extends StatelessWidget {
 class _FavoriteButton extends StatelessWidget {
   final WorkerModel worker;
 
-  const _FavoriteButton({required this.worker});
+  const _FavoriteButton({
+    required this.worker,
+  });
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<FavoritesCubit, FavoritesState>(
       builder: (context, state) {
-        final isFavorite = state.favorites.any((item) => item.id == worker.id);
+        final isFavorite = state.favorites.any(
+              (item) => item.id == worker.id,
+        );
 
         return IconButton(
           tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
-          onPressed: !state.isLoaded || state.isLoading || state.requiresLogin
+          onPressed: !state.isLoaded ||
+              state.isLoading ||
+              state.requiresLogin
               ? null
               : () {
-                  context.read<FavoritesCubit>().toggleFavorite(worker);
-                },
+            context.read<FavoritesCubit>().toggleFavorite(worker);
+          },
           icon: Icon(
             isFavorite ? Icons.favorite : Icons.favorite_border,
             size: 19,
-            color: isFavorite ? AppColors.error : AppColors.textSecondary,
+            color: isFavorite
+                ? AppColors.error
+                : AppColors.textSecondary,
           ),
         );
       },
@@ -351,11 +497,15 @@ class _FavoriteButton extends StatelessWidget {
 class _WorkerPortrait extends StatelessWidget {
   final String imageUrl;
 
-  const _WorkerPortrait({required this.imageUrl});
+  const _WorkerPortrait({
+    required this.imageUrl,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (imageUrl.isEmpty) return _placeholder();
+    if (imageUrl.isEmpty) {
+      return _placeholder();
+    }
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
@@ -364,7 +514,9 @@ class _WorkerPortrait extends StatelessWidget {
         width: 58,
         height: 58,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _placeholder(),
+        errorBuilder: (context, error, stackTrace) {
+          return _placeholder();
+        },
       ),
     );
   }
@@ -377,7 +529,10 @@ class _WorkerPortrait extends StatelessWidget {
         color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: const Icon(Icons.person, color: AppColors.primaryColor),
+      child: const Icon(
+        Icons.person,
+        color: AppColors.primaryColor,
+      ),
     );
   }
 }
