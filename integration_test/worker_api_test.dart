@@ -16,7 +16,7 @@ void main() {
         'specialty': 'Water pipes',
         'experience': 3,
         'area': 'Cairo',
-        'price': 200,
+
         'phone': '01000000000',
         'bio': 'Test worker',
         'rating': 0,

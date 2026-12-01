@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -18,10 +17,7 @@ import 'package:khedma/features/worker_details/presentation/cubit/worker_details
 class WorkerDetailsScreen extends StatelessWidget {
   final String workerId;
 
-  const WorkerDetailsScreen({
-    super.key,
-    required this.workerId,
-  });
+  const WorkerDetailsScreen({super.key, required this.workerId});
 
   @override
   Widget build(BuildContext context) {
@@ -35,58 +31,49 @@ class WorkerDetailsScreen extends StatelessWidget {
 class _WorkerDetailsView extends StatelessWidget {
   final String workerId;
 
-  const _WorkerDetailsView({
-    required this.workerId,
-  });
+  const _WorkerDetailsView({required this.workerId});
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<WorkerDetailsCubit, WorkerDetailsState>(
       builder: (context, state) {
-        final loaded =
-            state is WorkerDetailsLoaded ? state.worker : null;
+        final loaded = state is WorkerDetailsLoaded ? state.worker : null;
 
         return Scaffold(
           appBar: AppBar(
             title: const Text('Professional profile'),
             centerTitle: false,
-            actions: [
-              if (loaded != null) FavoriteButton(worker: loaded),
-            ],
+            actions: [if (loaded != null) FavoriteButton(worker: loaded)],
           ),
           body: switch (state) {
             WorkerDetailsLoading() => const Center(
-                child: CircularProgressIndicator(),
-              ),
+              child: CircularProgressIndicator(),
+            ),
             WorkerDetailsEmpty() => const _Message(
-                icon: Icons.person_off_outlined,
-                text: 'This worker is no longer available.',
-              ),
+              icon: Icons.person_off_outlined,
+              text: 'This worker is no longer available.',
+            ),
             WorkerDetailsError(:final message) => _Message(
-                icon: Icons.error_outline,
-                text: message,
-                onRetry: () {
-                  context.read<WorkerDetailsCubit>().load(workerId);
-                },
-              ),
-            WorkerDetailsLoaded(:final worker) =>
-              _buildLoadedContent(context, worker),
+              icon: Icons.error_outline,
+              text: message,
+              onRetry: () {
+                context.read<WorkerDetailsCubit>().load(workerId);
+              },
+            ),
+            WorkerDetailsLoaded(:final worker) => _buildLoadedContent(
+              context,
+              worker,
+            ),
           },
           bottomNavigationBar: loaded == null
               ? null
-              : ContactBar(
-                  workerName: loaded.name,
-                  phone: loaded.phone,
-                ),
+              : ContactBar(workerName: loaded.name, phone: loaded.phone),
         );
       },
     );
   }
 
-  Widget _buildLoadedContent(
-    BuildContext context,
-    WorkerModel worker,
-  ) {
+  Widget _buildLoadedContent(BuildContext context, WorkerModel worker) {
     return RefreshIndicator(
       onRefresh: () {
         return context.read<WorkerDetailsCubit>().load(workerId);
@@ -98,17 +85,12 @@ class _WorkerDetailsView extends StatelessWidget {
           const SizedBox(height: 16),
           BlocBuilder<AuthCubit, AuthState>(
             builder: (context, authState) {
-              final isAuthenticated =
-                  authState is AuthAuthenticated;
+              final isAuthenticated = authState is AuthAuthenticated;
 
               return ReviewsSection(
                 workerId: worker.id,
-                customerId: isAuthenticated
-                    ? authState.user.id
-                    : '',
-                customerName: isAuthenticated
-                    ? authState.user.name
-                    : 'Guest',
+                customerId: isAuthenticated ? authState.user.id : '',
+                customerName: isAuthenticated ? authState.user.name : 'Guest',
               );
             },
           ),
@@ -125,11 +107,7 @@ class _Message extends StatelessWidget {
   final String text;
   final VoidCallback? onRetry;
 
-  const _Message({
-    required this.icon,
-    required this.text,
-    this.onRetry,
-  });
+  const _Message({required this.icon, required this.text, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -144,10 +122,7 @@ class _Message extends StatelessWidget {
             Text(text, textAlign: TextAlign.center),
             if (onRetry != null) ...[
               const SizedBox(height: 12),
-              FilledButton(
-                onPressed: onRetry,
-                child: const Text('Try again'),
-              ),
+              FilledButton(onPressed: onRetry, child: const Text('Try again')),
             ],
           ],
         ),
@@ -161,10 +136,7 @@ class _Message extends StatelessWidget {
 class WorkerHeaderCard extends StatelessWidget {
   final WorkerModel worker;
 
-  const WorkerHeaderCard({
-    super.key,
-    required this.worker,
-  });
+  const WorkerHeaderCard({super.key, required this.worker});
 
   @override
   Widget build(BuildContext context) {
@@ -230,17 +202,11 @@ class WorkerHeaderCard extends StatelessWidget {
                       ),
                     ),
                     if (worker.specialty.trim().isNotEmpty)
-                      Text(
-                        worker.specialty,
-                        style: theme.textTheme.bodySmall,
-                      ),
+                      Text(worker.specialty, style: theme.textTheme.bodySmall),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          size: 14,
-                        ),
+                        const Icon(Icons.location_on_outlined, size: 14),
                         const SizedBox(width: 2),
                         Expanded(
                           child: Text(
@@ -265,14 +231,7 @@ class WorkerHeaderCard extends StatelessWidget {
                     : '${worker.rating.toStringAsFixed(1)} / 5',
                 label: '${worker.reviews.length} reviews',
               ),
-              _Stat(
-                value: '${worker.experience} years',
-                label: 'Experience',
-              ),
-              _Stat(
-                value: 'EGP ${worker.price}',
-                label: 'Starting from',
-              ),
+              _Stat(value: '${worker.experience} years', label: 'Experience'),
             ],
           ),
           if (worker.bio.trim().isNotEmpty) ...[
@@ -284,10 +243,7 @@ class WorkerHeaderCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              worker.bio,
-              style: theme.textTheme.bodyMedium,
-            ),
+            Text(worker.bio, style: theme.textTheme.bodyMedium),
           ],
         ],
       ),
@@ -301,10 +257,7 @@ class _Stat extends StatelessWidget {
   final String value;
   final String label;
 
-  const _Stat({
-    required this.value,
-    required this.label,
-  });
+  const _Stat({required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -321,10 +274,7 @@ class _Stat extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            label,
-            style: theme.textTheme.bodySmall,
-          ),
+          Text(label, style: theme.textTheme.bodySmall),
         ],
       ),
     );
@@ -337,11 +287,7 @@ class ContactBar extends StatelessWidget {
   final String workerName;
   final String phone;
 
-  const ContactBar({
-    super.key,
-    required this.workerName,
-    required this.phone,
-  });
+  const ContactBar({super.key, required this.workerName, required this.phone});
 
   Future<void> _run(
     BuildContext context,
@@ -353,9 +299,7 @@ class ContactBar extends StatelessWidget {
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(errorMsg)),
-        );
+        ..showSnackBar(SnackBar(content: Text(errorMsg)));
     }
   }
 
@@ -386,10 +330,7 @@ class ContactBar extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: FilledButton.tonalIcon(
-                icon: const Icon(
-                  Icons.chat_bubble_outline,
-                  size: 18,
-                ),
+                icon: const Icon(Icons.chat_bubble_outline, size: 18),
                 label: const Text('WhatsApp'),
                 onPressed: () {
                   _run(
@@ -435,10 +376,7 @@ class ContactLauncher {
       return false;
     }
 
-    final uri = Uri(
-      scheme: 'tel',
-      path: '+$normalizedPhone',
-    );
+    final uri = Uri(scheme: 'tel', path: '+$normalizedPhone');
 
     try {
       return await launchUrl(uri);
@@ -461,10 +399,7 @@ class ContactLauncher {
     final uri = Uri.parse('https://wa.me/$normalizedPhone');
 
     try {
-      return await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
       return false;
     }

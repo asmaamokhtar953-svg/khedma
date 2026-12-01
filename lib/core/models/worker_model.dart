@@ -10,7 +10,7 @@ class WorkerModel {
   final String specialty;
   final int experience;
   final String area;
-  final int price;
+
   final String phone;
   final String bio;
   final double rating;
@@ -28,7 +28,7 @@ class WorkerModel {
     required this.specialty,
     required this.experience,
     required this.area,
-    required this.price,
+
     required this.phone,
     required this.bio,
     required this.rating,
@@ -48,7 +48,7 @@ class WorkerModel {
       specialty: _stringValue(json['specialty']),
       experience: _intValue(json['experience']),
       area: _stringValue(json['area']),
-      price: _intValue(json['price']),
+
       phone: _stringValue(json['phone']),
       bio: _stringValue(json['bio']),
       rating: _doubleValue(json['rating']),
@@ -72,7 +72,7 @@ class WorkerModel {
       'specialty': specialty,
       'experience': experience,
       'area': area,
-      'price': price,
+
       'phone': phone,
       'bio': bio,
       'rating': rating,
