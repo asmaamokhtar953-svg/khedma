@@ -24,6 +24,20 @@ class WorkerApiService {
   }
 
   Future<WorkerModel> createWorker(Map<String, dynamic> workerData) async {
+    final userId = workerData['userId']?.toString();
+
+    if (userId == null || userId.isEmpty) {
+      throw Exception('User ID is required.');
+    }
+
+    final workers = await getWorkers();
+
+    final alreadyExists = workers.any((worker) => worker.userId == userId);
+
+    if (alreadyExists) {
+      throw Exception('A worker profile already exists for this account.');
+    }
+
     final response = await ApiClient.dio.post('/workers', data: workerData);
 
     return WorkerModel.fromJson(_asJsonMap(response.data));
@@ -33,7 +47,10 @@ class WorkerApiService {
     String id,
     Map<String, dynamic> workerData,
   ) async {
-    final response = await ApiClient.dio.put('/workers/$id', data: workerData);
+    final response = await ApiClient.dio.patch(
+      '/workers/$id',
+      data: workerData,
+    );
 
     return WorkerModel.fromJson(_asJsonMap(response.data));
   }

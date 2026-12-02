@@ -7,6 +7,8 @@ import 'package:khedma/core/network/worker_api_service.dart';
 
 import 'search_state.dart';
 
+import 'package:khedma/core/enums/worker_status.dart';
+
 class SearchCubit extends Cubit<SearchState> {
   final WorkerApiService _workerApiService;
 
@@ -18,7 +20,11 @@ class SearchCubit extends Cubit<SearchState> {
     emit(state.copyWith(status: SearchStatus.loading, clearErrorMessage: true));
     try {
       final workers = await _workerApiService.getWorkers();
-      emit(state.copyWith(allWorkers: workers));
+      final approvedWorkers = workers
+          .where((worker) => worker.status == WorkerStatus.approved)
+          .toList();
+
+      emit(state.copyWith(allWorkers: approvedWorkers));
       _applyQuery();
     } on DioException catch (error, stackTrace) {
       developer.log(

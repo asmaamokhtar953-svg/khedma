@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -106,10 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 6),
           const Text(
             'Find the best professionals for you',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 13),
           ),
           const SizedBox(height: 18),
         ],
@@ -187,15 +183,15 @@ class _HomeScreenState extends State<HomeScreen> {
             else if (state is HomeError)
               Center(child: Text(state.message))
             else if (state is HomeLoaded)
-                if (state.workers.isEmpty)
-                  const Center(child: Text('No workers available'))
-                else
-                  ...state.workers.map(
-                        (worker) => Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: _WorkerCard(worker: worker),
-                    ),
+              if (state.workers.isEmpty)
+                const Center(child: Text('No workers available'))
+              else
+                ...state.workers.map(
+                  (worker) => Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _WorkerCard(worker: worker),
                   ),
+                ),
           ],
         );
       },
@@ -236,19 +232,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.white,
-        border: Border(
-          top: BorderSide(
-            color: AppColors.border,
-            width: 0.8,
-          ),
-        ),
+        border: Border(top: BorderSide(color: AppColors.border, width: 0.8)),
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: 8,
-            horizontal: 4,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           child: Row(
             children: List.generate(items.length, (index) {
               final isSelected = selectedIndex == index;
@@ -259,6 +247,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     setState(() {
                       selectedIndex = index;
                     });
+
+                    if (index == 0) {
+                      context.read<HomeCubit>().getWorkers();
+                    }
                   },
                   borderRadius: BorderRadius.circular(12),
                   child: Padding(
@@ -332,9 +324,7 @@ class _ServiceItem extends StatelessWidget {
               ),
               child: Icon(
                 icon,
-                color: isSelected
-                    ? Colors.white
-                    : AppColors.primaryColor,
+                color: isSelected ? Colors.white : AppColors.primaryColor,
                 size: 22,
               ),
             ),
@@ -347,9 +337,7 @@ class _ServiceItem extends StatelessWidget {
                 color: isSelected
                     ? AppColors.primaryColor
                     : AppColors.textPrimary,
-                fontWeight: isSelected
-                    ? FontWeight.bold
-                    : FontWeight.normal,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
           ],
@@ -367,15 +355,17 @@ class _WorkerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {
-        Navigator.push(
+      onTap: () async {
+        await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => WorkerDetailsScreen(
-              workerId: worker.id,
-            ),
+            builder: (context) => WorkerDetailsScreen(workerId: worker.id),
           ),
         );
+
+        if (context.mounted) {
+          context.read<HomeCubit>().getWorkers();
+        }
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(
@@ -383,10 +373,7 @@ class _WorkerCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.border,
-            width: 0.7,
-          ),
+          border: Border.all(color: AppColors.border, width: 0.7),
         ),
         child: Row(
           children: [
@@ -396,22 +383,19 @@ class _WorkerCard extends StatelessWidget {
                 height: 54,
                 color: AppColors.primaryLight,
                 child: worker.avatar.trim().isEmpty
-                    ? const Icon(
-                  Icons.person,
-                  color: AppColors.primaryColor,
-                )
+                    ? const Icon(Icons.person, color: AppColors.primaryColor)
                     : Image.network(
-                  worker.avatar,
-                  width: 54,
-                  height: 54,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const Icon(
-                      Icons.person,
-                      color: AppColors.primaryColor,
-                    );
-                  },
-                ),
+                        worker.avatar,
+                        width: 54,
+                        height: 54,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(
+                            Icons.person,
+                            color: AppColors.primaryColor,
+                          );
+                        },
+                      ),
               ),
             ),
             const SizedBox(width: 12),
@@ -433,11 +417,7 @@ class _WorkerCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.star,
-                        color: Colors.amber,
-                        size: 14,
-                      ),
+                      const Icon(Icons.star, color: Colors.amber, size: 14),
                       Text(' ${worker.rating}'),
                     ],
                   ),

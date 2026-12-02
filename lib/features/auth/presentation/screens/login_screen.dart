@@ -49,7 +49,11 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(
         leading: IconButton(
           onPressed: () {
-            Navigator.pop(context);
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              AppRoutes.splash,
+              (route) => false,
+            );
           },
           icon: Icon(Icons.arrow_back),
         ),
