@@ -91,7 +91,7 @@ class CustomerProfileScreen extends StatelessWidget {
 
                           Navigator.pushNamedAndRemoveUntil(
                             context,
-                            AppRoutes.login,
+                            AppRoutes.splash,
                             (route) => false,
                           );
                         },

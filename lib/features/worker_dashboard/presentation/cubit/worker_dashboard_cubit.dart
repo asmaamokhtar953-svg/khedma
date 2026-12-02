@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:khedma/core/enums/worker_status.dart';
 import 'package:khedma/core/network/worker_api_service.dart';
 
 import 'worker_dashboard_state.dart';
@@ -23,7 +24,19 @@ class WorkerDashboardCubit extends Cubit<WorkerDashboardState> {
 
       final workers = await workerApiService.getWorkers();
 
-      final worker = workers.firstWhere((worker) => worker.userId == userId);
+      final userWorkers = workers
+          .where((worker) => worker.userId == userId)
+          .toList();
+
+      if (userWorkers.isEmpty) {
+        emit(WorkerDashboardError('Worker profile not found.'));
+        return;
+      }
+
+      final worker = userWorkers.firstWhere(
+        (worker) => worker.status == WorkerStatus.approved,
+        orElse: () => userWorkers.first,
+      );
 
       await getWorkerData(worker.id);
     } catch (e) {
@@ -44,6 +57,7 @@ class WorkerDashboardCubit extends Cubit<WorkerDashboardState> {
 
   void retry() {
     final id = _workerId;
+
     if (id != null) {
       getWorkerData(id);
     }
@@ -70,9 +84,6 @@ class WorkerDashboardCubit extends Cubit<WorkerDashboardState> {
     }
   }
 
-  // Partial update: [changes] contains only the fields the worker edited.
-  // On failure we do NOT emit an Error state, so the dashboard stays on
-  // screen exactly as it was. The edit screen shows the error + Retry.
   Future<bool> updateWorkerProfile(
     String id,
     Map<String, dynamic> changes,
@@ -105,6 +116,7 @@ class WorkerDashboardCubit extends Cubit<WorkerDashboardState> {
           break;
       }
     }
+
     return 'Something went wrong. Please try again.';
   }
 

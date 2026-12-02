@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:khedma/features/worker_registration/presentation/cubit/worker_registration_cubit.dart';
 import 'package:khedma/features/worker_registration/presentation/cubit/worker_registration_state.dart';
 import 'package:khedma/core/models/user_model.dart';
+import 'package:khedma/core/routes/app_routes.dart';
 
 import 'dart:io';
 
@@ -152,9 +153,14 @@ class _WorkerRegistrationScreenState extends State<WorkerRegistrationScreen> {
           listener: (context, state) {
             if (state is WorkerRegistrationSuccess) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
+                const SnackBar(
                   content: Text('Your request has been submitted successfully'),
                 ),
+              );
+
+              Navigator.pushReplacementNamed(
+                context,
+                AppRoutes.workerDashboard,
               );
             }
 
@@ -337,14 +343,21 @@ class _WorkerRegistrationScreenState extends State<WorkerRegistrationScreen> {
                               width: double.infinity,
                               height: 48,
                               child: ElevatedButton(
-                                onPressed: state is WorkerRegistrationLoading
+                                onPressed:
+                                    state is WorkerRegistrationLoading ||
+                                        state is WorkerRegistrationSuccess
                                     ? null
                                     : () => submitWorker(context),
+
                                 child: state is WorkerRegistrationLoading
                                     ? CircularProgressIndicator(
                                         color: Colors.white,
                                       )
-                                    : Text('Submit Request'),
+                                    : Text(
+                                        state is WorkerRegistrationSuccess
+                                            ? 'Request Submitted'
+                                            : 'Submit Request',
+                                      ),
                               ),
                             ),
                           ],

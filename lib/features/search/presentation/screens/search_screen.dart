@@ -331,13 +331,17 @@ class _WorkerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {
-        Navigator.push(
+      onTap: () async {
+        await Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => WorkerDetailsScreen(workerId: worker.id),
           ),
         );
+
+        if (context.mounted) {
+          context.read<SearchCubit>().loadWorkers();
+        }
       },
       borderRadius: BorderRadius.circular(18),
       child: Container(

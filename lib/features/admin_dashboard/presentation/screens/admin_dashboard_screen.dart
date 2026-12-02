@@ -176,7 +176,7 @@ class _AdminDashboardViewState extends State<_AdminDashboardView> {
   void _logout(BuildContext context) {
     Navigator.pushNamedAndRemoveUntil(
       context,
-      AppRoutes.login,
+      AppRoutes.splash,
       (route) => false,
     );
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:khedma/core/theme/app_colors.dart';
-import 'package:khedma/features/auth/presentation/screens/choose_account_type_screen.dart';
-import 'package:khedma/features/auth/presentation/screens/login_screen.dart';
+import 'package:khedma/core/routes/app_routes.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -44,12 +43,7 @@ class SplashScreen extends StatelessWidget {
                       backgroundColor: AppColors.cardBackground,
                     ),
                     onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ChooseAccountTypeScreen(),
-                        ),
-                      );
+                      Navigator.pushNamed(context, AppRoutes.login);
                     },
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -71,25 +65,7 @@ class SplashScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 18),
-
-                TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const LoginScreen(),
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    'Already have an account? Log in',
-                    style: TextStyle(color: AppColors.white, fontSize: 14),
-                  ),
-                ),
-
                 SizedBox(height: 8),
-
                 Text(
                   'Made for your home. Built on trust.',
                   style: TextStyle(color: AppColors.primaryLight, fontSize: 16),
