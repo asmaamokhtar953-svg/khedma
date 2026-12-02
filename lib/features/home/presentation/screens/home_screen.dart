@@ -1,6 +1,13 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:khedma/core/theme/app_colors.dart';
+import 'package:khedma/core/models/worker_model.dart';
+
+import 'package:khedma/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:khedma/features/auth/presentation/cubit/auth_state.dart';
+
 import 'package:khedma/features/home/presentation/cubit/home_cubit.dart';
 import 'package:khedma/features/home/presentation/cubit/home_state.dart';
 
@@ -8,7 +15,6 @@ import 'package:khedma/features/search/presentation/screens/search_screen.dart';
 import 'package:khedma/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:khedma/features/customer_profile/presentation/screens/customer_profile_screen.dart';
 import 'package:khedma/features/favorites/presentation/widgets/favorite_button.dart';
-import 'package:khedma/core/models/worker_model.dart';
 import 'package:khedma/features/worker_details/presentation/screens/worker_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -64,6 +70,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHeader() {
+    final authState = context.watch<AuthCubit>().state;
+
+    String firstName = 'there';
+
+    if (authState is AuthAuthenticated) {
+      final fullName = authState.user.name.trim();
+
+      if (fullName.isNotEmpty) {
+        firstName = fullName.split(RegExp(r'\s+')).first;
+      }
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -77,22 +95,22 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Hi, Haneen 👋',
-            style: TextStyle(
+          Text(
+            'Hi, $firstName 👋',
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 6),
-
           const Text(
             'Find the best professionals for you',
-            style: TextStyle(color: Colors.white70, fontSize: 13),
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 13,
+            ),
           ),
-
           const SizedBox(height: 18),
         ],
       ),
@@ -123,9 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 16),
-
             SizedBox(
               height: 100,
               child: ListView(
@@ -165,23 +181,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 14),
-
             if (state is HomeLoading)
               const Center(child: CircularProgressIndicator())
             else if (state is HomeError)
               Center(child: Text(state.message))
             else if (state is HomeLoaded)
-              if (state.workers.isEmpty)
-                const Center(child: Text('No workers available'))
-              else
-                ...state.workers.map(
-                  (worker) => Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: _WorkerCard(worker: worker),
+                if (state.workers.isEmpty)
+                  const Center(child: Text('No workers available'))
+                else
+                  ...state.workers.map(
+                        (worker) => Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: _WorkerCard(worker: worker),
+                    ),
                   ),
-                ),
           ],
         );
       },
@@ -222,11 +236,19 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.white,
-        border: Border(top: BorderSide(color: AppColors.border, width: 0.8)),
+        border: Border(
+          top: BorderSide(
+            color: AppColors.border,
+            width: 0.8,
+          ),
+        ),
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          padding: const EdgeInsets.symmetric(
+            vertical: 8,
+            horizontal: 4,
+          ),
           child: Row(
             children: List.generate(items.length, (index) {
               final isSelected = selectedIndex == index;
@@ -251,9 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               : AppColors.textSecondary,
                           size: 24,
                         ),
-
                         const SizedBox(height: 5),
-
                         Text(
                           items[index].$2,
                           style: TextStyle(
@@ -312,13 +332,13 @@ class _ServiceItem extends StatelessWidget {
               ),
               child: Icon(
                 icon,
-                color: isSelected ? Colors.white : AppColors.primaryColor,
+                color: isSelected
+                    ? Colors.white
+                    : AppColors.primaryColor,
                 size: 22,
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
               title,
               textAlign: TextAlign.center,
@@ -327,7 +347,9 @@ class _ServiceItem extends StatelessWidget {
                 color: isSelected
                     ? AppColors.primaryColor
                     : AppColors.textPrimary,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontWeight: isSelected
+                    ? FontWeight.bold
+                    : FontWeight.normal,
               ),
             ),
           ],
@@ -349,7 +371,9 @@ class _WorkerCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => WorkerDetailsScreen(workerId: worker.id),
+            builder: (context) => WorkerDetailsScreen(
+              workerId: worker.id,
+            ),
           ),
         );
       },
@@ -359,7 +383,10 @@ class _WorkerCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border, width: 0.7),
+          border: Border.all(
+            color: AppColors.border,
+            width: 0.7,
+          ),
         ),
         child: Row(
           children: [
@@ -369,19 +396,22 @@ class _WorkerCard extends StatelessWidget {
                 height: 54,
                 color: AppColors.primaryLight,
                 child: worker.avatar.trim().isEmpty
-                    ? const Icon(Icons.person, color: AppColors.primaryColor)
+                    ? const Icon(
+                  Icons.person,
+                  color: AppColors.primaryColor,
+                )
                     : Image.network(
-                        worker.avatar,
-                        width: 54,
-                        height: 54,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(
-                            Icons.person,
-                            color: AppColors.primaryColor,
-                          );
-                        },
-                      ),
+                  worker.avatar,
+                  width: 54,
+                  height: 54,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(
+                      Icons.person,
+                      color: AppColors.primaryColor,
+                    );
+                  },
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -403,7 +433,11 @@ class _WorkerCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(Icons.star, color: Colors.amber, size: 14),
+                      const Icon(
+                        Icons.star,
+                        color: Colors.amber,
+                        size: 14,
+                      ),
                       Text(' ${worker.rating}'),
                     ],
                   ),

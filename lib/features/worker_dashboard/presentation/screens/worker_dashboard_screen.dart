@@ -1,15 +1,62 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:khedma/core/theme/app_colors.dart';
 import 'package:khedma/core/enums/worker_status.dart';
+import 'package:khedma/core/routes/app_routes.dart';
 
+import 'package:khedma/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:khedma/features/worker_dashboard/presentation/screens/edit_worker_profile_screen.dart';
 import 'package:khedma/features/worker_dashboard/presentation/cubit/worker_dashboard_cubit.dart';
 import 'package:khedma/features/worker_dashboard/presentation/cubit/worker_dashboard_state.dart';
 
-class WorkerDashboardScreen extends StatelessWidget {
+class WorkerDashboardScreen extends StatefulWidget {
   const WorkerDashboardScreen({super.key});
+
+  @override
+  State<WorkerDashboardScreen> createState() =>
+      _WorkerDashboardScreenState();
+}
+
+class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
+  int _selectedIndex = 0;
+
+  Future<void> _showLogoutConfirmation(BuildContext context) async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Log out'),
+          content: const Text('Are you sure you want to log out?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Log out'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldLogout == true && context.mounted) {
+      context.read<AuthCubit>().logOut();
+
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.login,
+            (route) => false,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +76,7 @@ class WorkerDashboardScreen extends StatelessWidget {
       listener: (context, state) {
         if (state is WorkerDashboardError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-            ),
+            SnackBar(content: Text(state.message)),
           );
         } else if (state is WorkerDashboardSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -54,27 +99,22 @@ class WorkerDashboardScreen extends StatelessWidget {
           final worker = state.worker;
 
           String statusText;
-
-          if (worker.status == WorkerStatus.approved) {
-            statusText = 'Approved';
-          } else if (worker.status == WorkerStatus.rejected) {
-            statusText = 'Rejected';
-          } else {
-            statusText = 'Pending';
-          }
-
           Color statusColor;
 
           if (worker.status == WorkerStatus.approved) {
+            statusText = 'Approved';
             statusColor = AppColors.success;
           } else if (worker.status == WorkerStatus.rejected) {
+            statusText = 'Rejected';
             statusColor = AppColors.error;
           } else {
+            statusText = 'Pending';
             statusColor = AppColors.warning;
           }
 
           return Scaffold(
-            body: Column(
+            body: _selectedIndex == 0
+                ? Column(
               children: [
                 SafeArea(
                   child: Container(
@@ -100,15 +140,16 @@ class WorkerDashboardScreen extends StatelessWidget {
                               : null,
                           child: worker.avatar.isEmpty
                               ? const Icon(
-                                  Icons.person,
-                                  color: AppColors.primaryColor,
-                                )
+                            Icons.person,
+                            color: AppColors.primaryColor,
+                          )
                               : null,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment:
+                            CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Welcome, ${worker.name}',
@@ -127,13 +168,21 @@ class WorkerDashboardScreen extends StatelessWidget {
                             ],
                           ),
                         ),
+                        IconButton(
+                          onPressed: () {
+                            _showLogoutConfirmation(context);
+                          },
+                          icon: const Icon(
+                            Icons.logout,
+                            color: Colors.white,
+                          ),
+                          tooltip: 'Logout',
+                        ),
                       ],
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 Row(
                   children: [
                     Expanded(
@@ -153,7 +202,8 @@ class WorkerDashboardScreen extends StatelessWidget {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.black.withOpacity(0.04),
+                              color:
+                              AppColors.black.withOpacity(0.04),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -182,9 +232,7 @@ class WorkerDashboardScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     const SizedBox(width: 12),
-
                     Expanded(
                       child: Container(
                         height: 80,
@@ -226,9 +274,7 @@ class WorkerDashboardScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 16),
-
                 Container(
                   width: double.infinity,
                   margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -263,30 +309,20 @@ class WorkerDashboardScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 15),
               ],
+            )
+                : EditWorkerProfileScreen(
+              key: const ValueKey('worker_profile'),
+              worker: worker,
+              embedded: true,
             ),
-
-            // Bottom Navigation Bar
             bottomNavigationBar: BottomNavigationBar(
-              currentIndex: 0,
+              currentIndex: _selectedIndex,
               onTap: (index) {
-                if (index == 1) {
-                  final cubit = context.read<WorkerDashboardCubit>();
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => BlocProvider.value(
-                        value: cubit,
-                        child: EditWorkerProfileScreen(
-                          worker: worker,
-                        ),
-                      ),
-                    ),
-                  );
-                }
+                setState(() {
+                  _selectedIndex = index;
+                });
               },
               items: const [
                 BottomNavigationBarItem(

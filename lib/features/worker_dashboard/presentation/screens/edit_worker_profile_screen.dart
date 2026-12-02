@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,10 +10,12 @@ import 'package:khedma/features/worker_dashboard/presentation/cubit/worker_dashb
 
 class EditWorkerProfileScreen extends StatefulWidget {
   final WorkerModel worker;
+  final bool embedded;
 
   const EditWorkerProfileScreen({
     super.key,
     required this.worker,
+    this.embedded = false,
   });
 
   @override
@@ -22,7 +25,6 @@ class EditWorkerProfileScreen extends StatefulWidget {
 
 class _EditWorkerProfileScreenState
     extends State<EditWorkerProfileScreen> {
-
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _nameController;
@@ -38,25 +40,14 @@ class _EditWorkerProfileScreenState
   void initState() {
     super.initState();
 
-    _nameController =
-        TextEditingController(text: widget.worker.name);
-
-    _bioController =
-        TextEditingController(text: widget.worker.bio);
-
+    _nameController = TextEditingController(text: widget.worker.name);
+    _bioController = TextEditingController(text: widget.worker.bio);
     _professionController =
         TextEditingController(text: widget.worker.profession);
-
     _experienceController =
-        TextEditingController(
-          text: widget.worker.experience.toString(),
-        );
-
-    _areaController =
-        TextEditingController(text: widget.worker.area);
-
-    _phoneController =
-        TextEditingController(text: widget.worker.phone);
+        TextEditingController(text: widget.worker.experience.toString());
+    _areaController = TextEditingController(text: widget.worker.area);
+    _phoneController = TextEditingController(text: widget.worker.phone);
   }
 
   @override
@@ -67,7 +58,6 @@ class _EditWorkerProfileScreenState
     _experienceController.dispose();
     _areaController.dispose();
     _phoneController.dispose();
-
     super.dispose();
   }
 
@@ -84,12 +74,13 @@ class _EditWorkerProfileScreenState
     final newArea = _areaController.text.trim();
     final newPhone = _phoneController.text.trim();
 
-    // Partial update: only the fields that actually changed.
     final changes = <String, dynamic>{};
 
     if (newName != worker.name) changes['name'] = newName;
     if (newBio != worker.bio) changes['bio'] = newBio;
-    if (newProfession != worker.profession) changes['job'] = newProfession;
+    if (newProfession != worker.profession) {
+      changes['job'] = newProfession;
+    }
     if (newExperience != worker.experience) {
       changes['experience'] = newExperience;
     }
@@ -102,9 +93,7 @@ class _EditWorkerProfileScreenState
 
     if (changes.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No changes to save'),
-        ),
+        const SnackBar(content: Text('No changes to save')),
       );
       return;
     }
@@ -115,10 +104,7 @@ class _EditWorkerProfileScreenState
 
     final success = await context
         .read<WorkerDashboardCubit>()
-        .updateWorkerProfile(
-          worker.id,
-          changes,
-        );
+        .updateWorkerProfile(worker.id, changes);
 
     if (!mounted) return;
 
@@ -137,7 +123,9 @@ class _EditWorkerProfileScreenState
         ),
       );
 
-      Navigator.pop(context);
+      if (!widget.embedded) {
+        Navigator.pop(context);
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -155,14 +143,120 @@ class _EditWorkerProfileScreenState
 
   @override
   Widget build(BuildContext context) {
-    final isRejected =
-        widget.worker.status == WorkerStatus.rejected;
-
+    final isRejected = widget.worker.status == WorkerStatus.rejected;
     final theme = Theme.of(context);
+
+    final profileContent = SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: CircleAvatar(
+                radius: 35,
+                backgroundColor: AppColors.primaryLight,
+                backgroundImage: widget.worker.avatar.isNotEmpty
+                    ? NetworkImage(widget.worker.avatar)
+                    : null,
+                child: widget.worker.avatar.isEmpty
+                    ? const Icon(
+                  Icons.person,
+                  size: 40,
+                  color: AppColors.primaryColor,
+                )
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            _buildLabel('Full Name'),
+            _buildTextField(
+              controller: _nameController,
+              hint: 'Enter your full name',
+              icon: Icons.person_outline,
+            ),
+            const SizedBox(height: 10),
+
+            _buildLabel('Bio'),
+            _buildTextField(
+              controller: _bioController,
+              hint: 'Add your bio',
+              maxLines: 3,
+              maxLength: 200,
+            ),
+            const SizedBox(height: 10),
+
+            _buildLabel('Profession'),
+            _buildTextField(
+              controller: _professionController,
+              hint: 'Enter your profession',
+            ),
+            const SizedBox(height: 10),
+
+            _buildLabel('Years of Experience'),
+            _buildTextField(
+              controller: _experienceController,
+              hint: 'Enter years of experience',
+              keyboardType: TextInputType.number,
+              isNumber: true,
+            ),
+            const SizedBox(height: 10),
+
+            _buildLabel('Location'),
+            _buildTextField(
+              controller: _areaController,
+              hint: 'Enter your location',
+            ),
+            const SizedBox(height: 10),
+
+            _buildLabel('Phone Number'),
+            _buildTextField(
+              controller: _phoneController,
+              hint: 'Enter your phone number',
+              icon: Icons.phone_outlined,
+              keyboardType: TextInputType.phone,
+            ),
+            const SizedBox(height: 25),
+
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: _isSaving ? null : _saveChanges,
+                child: _isSaving
+                    ? const SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(
+                    color: AppColors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+                    : Text(
+                  isRejected ? 'Resubmit' : 'Save Changes',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (widget.embedded) {
+      return Container(
+        color: theme.scaffoldBackgroundColor,
+        child: profileContent,
+      );
+    }
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-
       appBar: AppBar(
         centerTitle: false,
         title: Text(
@@ -173,116 +267,7 @@ class _EditWorkerProfileScreenState
           ),
         ),
       ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-
-              Center(
-                child: CircleAvatar(
-                  radius: 35,
-                  backgroundColor: AppColors.primaryLight,
-                  backgroundImage:
-                      widget.worker.avatar.isNotEmpty
-                          ? NetworkImage(widget.worker.avatar)
-                          : null,
-                  child: widget.worker.avatar.isEmpty
-                      ? const Icon(
-                          Icons.person,
-                          size: 40,
-                          color: AppColors.primaryColor,
-                        )
-                      : null,
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildLabel('Full Name'),
-              _buildTextField(
-                controller: _nameController,
-                hint: 'Enter your full name',
-                icon: Icons.person_outline,
-              ),
-
-              const SizedBox(height: 10),
-
-              _buildLabel('Bio'),
-              _buildTextField(
-                controller: _bioController,
-                hint: 'Add your bio',
-                maxLines: 3,
-                maxLength: 200,
-              ),
-
-              const SizedBox(height: 10),
-
-              _buildLabel('Profession'),
-              _buildTextField(
-                controller: _professionController,
-                hint: 'Enter your profession',
-              ),
-
-              const SizedBox(height: 10),
-
-              _buildLabel('Years of Experience'),
-              _buildTextField(
-                controller: _experienceController,
-                hint: 'Enter years of experience',
-                keyboardType: TextInputType.number,
-                isNumber: true,
-              ),
-
-              const SizedBox(height: 10),
-
-              _buildLabel('Location'),
-              _buildTextField(
-                controller: _areaController,
-                hint: 'Enter your location',
-              ),
-              const SizedBox(height: 10),
-
-              _buildLabel('Phone Number'),
-              _buildTextField(
-                controller: _phoneController,
-                hint: 'Enter your phone number',
-                icon: Icons.phone_outlined,
-                keyboardType: TextInputType.phone,
-              ),
-
-              const SizedBox(height: 25),
-
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: _isSaving ? null : _saveChanges,
-                  child: _isSaving
-                      ? const SizedBox(
-                          height: 22,
-                          width: 22,
-                          child: CircularProgressIndicator(
-                            color: AppColors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : Text(
-                          isRejected ? 'Resubmit' : 'Save Changes',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      body: profileContent,
     );
   }
 
@@ -292,9 +277,9 @@ class _EditWorkerProfileScreenState
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
       ),
     );
   }
@@ -314,7 +299,6 @@ class _EditWorkerProfileScreenState
       maxLines: maxLines,
       maxLength: maxLength,
       keyboardType: keyboardType,
-
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
           return 'This field is required';
@@ -326,56 +310,42 @@ class _EditWorkerProfileScreenState
 
         return null;
       },
-
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(
           color: AppColors.hintText,
           fontSize: 13,
         ),
-
         prefixIcon: icon != null
             ? Icon(
-                icon,
-                size: 18,
-                color: AppColors.textSecondary,
-              )
+          icon,
+          size: 18,
+          color: AppColors.textSecondary,
+        )
             : null,
-
         suffixIcon: isDropdown
             ? const Icon(
-                Icons.keyboard_arrow_down,
-                color: AppColors.textSecondary,
-              )
+          Icons.keyboard_arrow_down,
+          color: AppColors.textSecondary,
+        )
             : null,
-
         filled: true,
         fillColor: AppColors.cardBackground,
-
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 14,
         ),
-
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
-
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
-
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.primaryColor,
-          ),
+          borderSide: const BorderSide(color: AppColors.primaryColor),
         ),
       ),
     );
