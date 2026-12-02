@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:khedma/core/theme/app_colors.dart';
 import 'package:khedma/core/enums/user_role.dart';
@@ -28,18 +27,13 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
       ),
       backgroundColor: AppColors.backgroundColor,
 
-      // Makes the screen scrollable on smaller devices.
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 24),
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.only(
-                  left: 24,
-                  right: 24,
-                  top: 20,
-                ),
+                padding: const EdgeInsets.only(left: 24, right: 24, top: 20),
                 child: Text(
                   'How will you use Khedma?',
                   textAlign: TextAlign.start,
@@ -69,7 +63,6 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
 
               const SizedBox(height: 75),
 
-              // Customer option
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: GestureDetector(
@@ -154,7 +147,6 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
 
               const SizedBox(height: 16),
 
-              // Worker option
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: GestureDetector(
@@ -239,7 +231,6 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
 
               const SizedBox(height: 70),
 
-              // Continue button
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: SizedBox(
@@ -278,10 +269,7 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Icon(
-                          Icons.arrow_forward,
-                          color: AppColors.border,
-                        ),
+                        Icon(Icons.arrow_forward, color: AppColors.border),
                       ],
                     ),
                   ),

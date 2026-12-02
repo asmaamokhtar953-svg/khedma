@@ -29,7 +29,7 @@ class SplashScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Image.asset(
-                  'assets/images/khdma_logo.png',
+                  'assets/images/Frame.png',
                   width: 300,
                   height: 200,
                   fit: BoxFit.cover,
@@ -65,7 +65,7 @@ class SplashScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 8),
+                SizedBox(height: 35),
                 Text(
                   'Made for your home. Built on trust.',
                   style: TextStyle(color: AppColors.primaryLight, fontSize: 16),

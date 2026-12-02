@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:khedma/core/enums/worker_status.dart';
-import 'package:khedma/core/enums/worker_status.dart';
 
 class WorkerModel {
   final String id;
