@@ -122,7 +122,10 @@ class _SearchViewState extends State<_SearchView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Search')),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('Search'),
+      ),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
