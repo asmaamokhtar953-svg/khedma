@@ -247,10 +247,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     setState(() {
                       selectedIndex = index;
                     });
-
-                    if (index == 0) {
-                      context.read<HomeCubit>().getWorkers();
-                    }
                   },
                   borderRadius: BorderRadius.circular(12),
                   child: Padding(
@@ -362,10 +358,6 @@ class _WorkerCard extends StatelessWidget {
             builder: (context) => WorkerDetailsScreen(workerId: worker.id),
           ),
         );
-
-        if (context.mounted) {
-          context.read<HomeCubit>().getWorkers();
-        }
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(
