@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -23,8 +22,7 @@ class EditWorkerProfileScreen extends StatefulWidget {
       _EditWorkerProfileScreenState();
 }
 
-class _EditWorkerProfileScreenState
-    extends State<EditWorkerProfileScreen> {
+class _EditWorkerProfileScreenState extends State<EditWorkerProfileScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _nameController;
@@ -42,10 +40,12 @@ class _EditWorkerProfileScreenState
 
     _nameController = TextEditingController(text: widget.worker.name);
     _bioController = TextEditingController(text: widget.worker.bio);
-    _professionController =
-        TextEditingController(text: widget.worker.profession);
-    _experienceController =
-        TextEditingController(text: widget.worker.experience.toString());
+    _professionController = TextEditingController(
+      text: widget.worker.profession,
+    );
+    _experienceController = TextEditingController(
+      text: widget.worker.experience.toString(),
+    );
     _areaController = TextEditingController(text: widget.worker.area);
     _phoneController = TextEditingController(text: widget.worker.phone);
   }
@@ -78,12 +78,15 @@ class _EditWorkerProfileScreenState
 
     if (newName != worker.name) changes['name'] = newName;
     if (newBio != worker.bio) changes['bio'] = newBio;
+
     if (newProfession != worker.profession) {
       changes['job'] = newProfession;
     }
+
     if (newExperience != worker.experience) {
       changes['experience'] = newExperience;
     }
+
     if (newArea != worker.area) changes['area'] = newArea;
     if (newPhone != worker.phone) changes['phone'] = newPhone;
 
@@ -92,9 +95,8 @@ class _EditWorkerProfileScreenState
     }
 
     if (changes.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No changes to save')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('No changes to save')));
       return;
     }
 
@@ -132,10 +134,7 @@ class _EditWorkerProfileScreenState
           content: const Text(
             'Could not save changes. Please check your internet connection.',
           ),
-          action: SnackBarAction(
-            label: 'Retry',
-            onPressed: _saveChanges,
-          ),
+          action: SnackBarAction(label: 'Retry', onPressed: _saveChanges),
         ),
       );
     }
@@ -162,10 +161,10 @@ class _EditWorkerProfileScreenState
                     : null,
                 child: widget.worker.avatar.isEmpty
                     ? const Icon(
-                  Icons.person,
-                  size: 40,
-                  color: AppColors.primaryColor,
-                )
+                        Icons.person,
+                        size: 40,
+                        color: AppColors.primaryColor,
+                      )
                     : null,
               ),
             ),
@@ -227,20 +226,20 @@ class _EditWorkerProfileScreenState
                 onPressed: _isSaving ? null : _saveChanges,
                 child: _isSaving
                     ? const SizedBox(
-                  height: 22,
-                  width: 22,
-                  child: CircularProgressIndicator(
-                    color: AppColors.white,
-                    strokeWidth: 2,
-                  ),
-                )
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                          color: AppColors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
                     : Text(
-                  isRejected ? 'Resubmit' : 'Save Changes',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
+                        isRejected ? 'Resubmit' : 'Save Changes',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
               ),
             ),
           ],
@@ -251,7 +250,7 @@ class _EditWorkerProfileScreenState
     if (widget.embedded) {
       return Container(
         color: theme.scaffoldBackgroundColor,
-        child: profileContent,
+        child: SafeArea(child: profileContent),
       );
     }
 
@@ -267,7 +266,7 @@ class _EditWorkerProfileScreenState
           ),
         ),
       ),
-      body: profileContent,
+      body: SafeArea(child: profileContent),
     );
   }
 
@@ -291,7 +290,6 @@ class _EditWorkerProfileScreenState
     int maxLines = 1,
     int? maxLength,
     TextInputType keyboardType = TextInputType.text,
-    bool isDropdown = false,
     bool isNumber = false,
   }) {
     return TextFormField(
@@ -304,30 +302,21 @@ class _EditWorkerProfileScreenState
           return 'This field is required';
         }
 
-        if (isNumber && int.tryParse(value.trim()) == null) {
-          return 'Please enter a valid number';
+        if (isNumber) {
+          final number = int.tryParse(value.trim());
+
+          if (number == null || number < 0) {
+            return 'Please enter a valid number';
+          }
         }
 
         return null;
       },
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
-          color: AppColors.hintText,
-          fontSize: 13,
-        ),
+        hintStyle: const TextStyle(color: AppColors.hintText, fontSize: 13),
         prefixIcon: icon != null
-            ? Icon(
-          icon,
-          size: 18,
-          color: AppColors.textSecondary,
-        )
-            : null,
-        suffixIcon: isDropdown
-            ? const Icon(
-          Icons.keyboard_arrow_down,
-          color: AppColors.textSecondary,
-        )
+            ? Icon(icon, size: 18, color: AppColors.textSecondary)
             : null,
         filled: true,
         fillColor: AppColors.cardBackground,

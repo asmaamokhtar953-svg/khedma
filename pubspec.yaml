@@ -39,7 +39,12 @@ dev_dependencies:
 
   # Recommended lints
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/khdma_logo.png"
 # Flutter specific configuration
 flutter:
   uses-material-design: true
